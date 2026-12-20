@@ -74,7 +74,7 @@ Writes `.gstack/changes/<name>/design.md`:
 
 ### `plan` (Q39)
 Writes `.gstack/changes/<name>/tasks.md`:
-- AO task template: acceptance criteria, verification, files, size (XS–XL; XL must be split), a checkpoint every 2–3 tasks.
+- AO task template: acceptance criteria, verification, files, size (XS–L by expected diff; anything bigger is split), a checkpoint every 2–3 tasks.
 - SK IDs: `T001 [P] [FR-001] …`.
 - MP tracer-bullet vertical slices, blocking edges, refactor first, expand–contract for wide refactors.
 - SK `analyze` built in: every FR is covered by at least one task, and no task is orphaned.

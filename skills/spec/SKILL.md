@@ -51,8 +51,9 @@ Check the draft against this list and fix every failure. Repeat up to 3 times, t
 - [ ] Every FR has at least one scenario, and every scenario belongs to an FR.
 - [ ] Every FR can be proven at an agreed seam.
 - [ ] Every success criterion has a number or a yes/no observable.
-- [ ] Only glossary terms and plain language.
+- [ ] Only glossary terms and plain language. Search the scenarios for every word in the glossary's _Avoid_ lists; none may appear.
 - [ ] No implementation detail.
+- [ ] Every scenario uses concrete values, including error paths (e.g. `10.005`, not "an inexact amount").
 - [ ] At most 3 `[NEEDS CLARIFICATION]`.
 - [ ] Out of Scope lists what was discussed and deferred.
 - [ ] Updated requirements read as current behavior, not as a diff.
@@ -61,10 +62,10 @@ Check the draft against this list and fix every failure. Repeat up to 3 times, t
 
 Set `Status: draft`. Show the user:
 
-- the FRs added, changed or removed compared with `git show HEAD:<path>`,
+- the FRs added, changed or removed compared with `git show HEAD:<path>` (for a new spec, list every FR as added),
 - each open question as options A/B/C with your recommended answer.
 
-End your turn. Approval is an explicit "approved" or "yes" to this spec; agreement with one part is not approval of the whole. Once approved, set `Status: approved` and point the user to `/design` (when the change needs modules, contracts or a domain model) or straight to `/plan`.
+End your turn. Approval is an explicit "approved" or "yes" to this spec; agreement with one part is not approval of the whole. Once approved, set `Status: approved`, commit the spec and any glossary changes as `docs: spec <capability>`, and point the user to `/design` (when the change needs modules, contracts or a domain model) or straight to `/plan`.
 
 ## Common excuses
 

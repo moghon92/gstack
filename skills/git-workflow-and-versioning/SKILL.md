@@ -85,6 +85,8 @@ update auth.ts
 <optional body explaining why, not what>
 ```
 
+In gstack, commits for a planned task prefix the task ID and its tag: `T004 [FR-006] feat: <short description>` (see `implement`).
+
 **Types:**
 - `feat` — New feature
 - `fix` — Bug fix

@@ -99,7 +99,7 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 - **`unslop`** *(pstack)*: removes AI writing tells.
 - **`writing-for-agents`** *(mattpocock)*: style guide for writing skills and AGENTS.md (used by `retro`).
 
-**Hook (on by default):** blocks `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`. Run those yourself.
+**Hook (on by default):** blocks `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`. Run those yourself. (`git-workflow-and-versioning` suggests `git reset --hard HEAD` to roll back a bad increment; with the hook on, you run it.)
 
 ## Project layout
 

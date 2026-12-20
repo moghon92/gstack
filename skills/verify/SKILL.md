@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 Prove that the branch does what `.gstack/specs/<capability>/spec.md` says, using **evidence**: a command's output or a `file:line`. A ticked box in `tasks.md` is a claim, not evidence. A check you skipped or couldn't run counts as not passed.
 
-Verify edits no code and no spec text. It only appends to `tasks.md` and sets the spec's `Status:` line.
+Verify edits no code and no spec text. It only appends to `tasks.md`, sets the spec's `Status:` line, and commits those two edits.
 
 ## 1. Run every check
 
 Find the commands in `pyproject.toml`, the Makefile and the CI config, then run all of them. For Python: the test suite, `ruff check`, `ruff format --check` and `pyright`. For other stacks, run their equivalents. Also run every `Checked by` command in `.gstack/CONSTRAINTS.md`.
 
-Record each one as `command → exit code → one-line result`. A failure is CRITICAL. A check that couldn't run is NOT VERIFIED, with the reason.
+Record each one as `command → exit code → one-line result`. A failure is CRITICAL. A check that couldn't run is NOT VERIFIED, with the reason. NOT VERIFIED blocks **Converged** unless the user waives it; record a waiver under `## Waivers` in `tasks.md` as `<check>: <reason> (waived by user, <date>)`. A waived check is reported but no longer blocks.
 
 ## 2. Trace requirements
 
@@ -25,7 +25,11 @@ For every FR and every one of its scenarios, find the test that exercises it at 
 - **missing:** no test.
 - **contradicts:** the code does something the scenario rules out.
 
-For requirements removed on this branch (compare with `git diff <base> -- <spec path>`), check that the behavior is actually gone.
+For requirements removed on this branch (compare with `git diff <base> -- <spec path>`, where `<base>` is the default branch, or the root commit if there is none), check that the behavior is actually gone.
+
+Also trace each `SC-###` to the test, command or observation that measures it; one with nothing is WARNING. Turn each Edge Case listed in the spec into a check the same way.
+
+**At a checkpoint** (tasks remain unticked), trace only the FRs of ticked tasks. FRs whose tasks are still open are reported as `not built yet`, not as gaps.
 
 ## 3. Check coherence
 
@@ -55,5 +59,7 @@ When you're unsure of a finding, give it the lower severity and say why.
 
 ## 6. Gaps become tasks
 
-- **If there are gaps:** append them to `tasks.md` under `## Phase N: Convergence`, as tasks in the plan format, e.g. `T014 [FR-002] (partial) Assert total=0 for an empty cart`. Only append; never edit existing tasks. Point the user to `/implement`.
-- **If there are none:** leave `tasks.md` byte-for-byte unchanged, report **Converged**, set the spec to `Status: implemented`, and point the user to `/review`.
+A **gap** is any CRITICAL or WARNING finding, or an unwaived NOT VERIFIED. SUGGESTIONs stay in the report only.
+
+- **If there are gaps:** append each one to `tasks.md` as a task in the plan format, tagged with its status: `(missing)`, `(partial)`, `(contradicts)`, `(unrequested)`, `(drift)` or `(check)`. Failed checks with no FR use `[setup]`, e.g. `T014 [setup] (check) Make ruff format --check pass`. Each run that adds tasks starts a new `## Phase N: Convergence`, N being the next phase number. Skip a gap an open task already covers. In each task's Files, list every file that references the symbols involved, tests included. Only append; never edit existing tasks. Commit the change as `chore: verify adds convergence tasks`, then point the user to `/implement`.
+- **If there are none:** leave `tasks.md` byte-for-byte unchanged, report **Converged**, set the spec to `Status: implemented`, commit that as `chore: verify marks <capability> implemented`, and point the user to `/review`.
