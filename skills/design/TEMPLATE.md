@@ -49,6 +49,11 @@ Spec: .gstack/specs/<capability>/spec.md (v<N>)
 | Choice | Why needed | Simpler alternative rejected because |
 |---|---|---|
 
+## Guardrail pass
+| Check | Result | Why |
+|---|---|---|
+| <ai-guardrails or python item> | pass / deviation | <reason, e.g. existing project pattern> |
+
 ## Decisions Worth Keeping
 - <decision>: hard to reverse because …; surprising because …; trade-off … → ADR? yes / no
 

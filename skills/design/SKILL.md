@@ -35,7 +35,7 @@ Write this section only when the spec has a rule that spans several entities, or
 
 Use the vocabulary in `codebase-design` exactly: module, interface, depth, seam, adapter. For each new or changed module, give its interface in a few lines and what it hides. Prefer deep modules (small interface, a lot behind it).
 
-The test seams were agreed in the spec. Place each one here as a concrete interface. Name the adapters each seam needs: the real one, and the fake the tests use. Time, randomness, the network, storage and logging are always behind a seam.
+The test seams were agreed in the spec. Place each one here as a concrete interface. Name the adapters each seam needs: the real one, and the fake the tests use (or "none" when nothing behind the seam involves time, I/O or randomness). Time, randomness, the network, storage and logging are always behind a seam.
 
 ## 4. Interfaces and contracts
 
@@ -54,17 +54,17 @@ For each interface a caller outside the module uses:
 
 ## 6. Guardrail pass
 
-Check the draft against the design section of the `ai-guardrails` skill, and against the `python` skill when the project is Python. Fix every failure.
+Check the draft against the design section of the `ai-guardrails` skill, and against the `python` skill when the project is Python. Fix every failure, or record a deliberate deviation in the `## Guardrail pass` section with why. An existing project pattern (step 1) beats the `python` skill's defaults; record it there as a deviation. When two checks pull against each other, pick one and say why.
 
 ## 7. Decisions worth keeping
 
-List each decision that is hard to reverse, surprising without context, and the result of a real trade-off. Offer to record each one as an ADR through `domain-modeling`. Decisions that fail any of the three tests stay in `design.md`, which is deleted after merge.
+List each decision that is hard to reverse, surprising without context, and the result of a real trade-off. Offer each one as an ADR at the approval gate (step 8), written with `domain-modeling` and committed with the design. Decisions that fail any of the three tests stay in `design.md`, which is deleted after merge.
 
 ## 8. Approval gate
 
-Follow [TEMPLATE.md](TEMPLATE.md) and delete sections that don't apply. Set `Status: draft`. Show the user the module and seam list, the invariants, the winning alternative, and the complexity table. End your turn.
+Follow [TEMPLATE.md](TEMPLATE.md) and delete sections that don't apply. Set `Status: draft`. Show the user the module and seam list, the invariants, the winning alternative, the complexity table, any guardrail deviations, and the ADR offers. End your turn.
 
-Approval is an explicit "approved" or "yes" to this design. Then set `Status: approved`, commit as `docs: design <name>`, and point the user to `/plan`.
+Approval is an explicit "approved" or "yes" to this design. Then set `Status: approved`, commit the design and any accepted ADRs as `docs: design <name>`, and point the user to `/plan`.
 
 If designing shows the spec is wrong or incomplete, stop and say which FR. Fix it with `/spec` first. Never quietly design around it.
 
