@@ -2,7 +2,7 @@
 
 My open-source AI coding stack: composable skills for disciplined software development, packaged as a Claude Code plugin.
 
-There's no router. Pick the skill you need, or follow one of the workflows below. Design decisions are in [`docs/decisions.md`](docs/decisions.md).
+There's no router. You run the slash commands below in order, and the agent uses the supporting skills on its own when they're relevant. Design decisions are in [`docs/decisions.md`](docs/decisions.md).
 
 ## Install
 
@@ -14,49 +14,90 @@ Or copy individual folders from `skills/` into `.claude/skills/` (or your harnes
 
 **Requirements:** `jq` (git guardrail hook), `gh` and Python 3 plus a browser (`pr-walkthrough`).
 
-## Workflows
+Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This README uses the short form.
 
-**Feature**
-```
-/grill-with-docs → /spec → /design → /plan → /implement → /verify → /review → /pr-walkthrough → /pr
-```
+## How you use it
 
-**Bug or small fix** (no spec)
-```
-/diagnosing-bugs → /tdd → /review → /pr
-```
+### Building a feature
 
-**Learning detour** (keeps the main context clean)
-1. In your working session: `/handoff learn how <concept> applies to <our thing>`. This writes a handoff doc to `$TMPDIR`.
-2. Open a new session in a separate folder (e.g. `~/learning/<topic>/`), point it at the handoff file, and run `/teach`.
-3. Close the teaching session and resume the original one.
-
-PR media: `pr-walkthrough` builds an interactive site locally under `.gstack/pr-walkthrough/`. GitHub can't run interactive content inside a PR body, so link to it or attach screenshots. Nothing is uploaded without your approval.
-
-## Skills
-
-| Phase | Skill | Source |
+| Step | You run | What happens |
 |---|---|---|
-| Clarify | `grilling`, `grill-with-docs`, `domain-modeling` | mattpocock |
-| Clarify | `idea-refine` | addyosmani |
-| Spec / Design / Plan | `spec`, `design`, `plan` *(in progress)* | gstack |
-| Design | `codebase-design` | mattpocock |
-| Build | `implement` *(in progress)* | gstack |
-| Build | `tdd` | mattpocock |
-| Build | `source-driven-development`, `code-simplification`, `deprecation-and-migration` | addyosmani |
-| Verify | `verify` *(in progress)* | gstack |
-| Verify | `create-verification-skill`, `maintain-verification-skill` | pstack |
-| Verify | `control-cli`, `control-ui` | cursor-team-kit |
-| Debug | `diagnosing-bugs` | mattpocock |
-| Debug | `principle-attack-the-premise` | pstack |
-| Review | `review`, `explain` *(in progress)* | gstack |
-| Review | `security-and-hardening` | addyosmani |
-| Ship | `git-workflow-and-versioning` | addyosmani |
-| Ship | `pr-walkthrough` | warp |
-| Ship | `pr` | mattpocock |
-| Meta | `constraint-driven-development` | addyosmani |
-| Meta | `correct`, `unslop` | pstack |
-| Meta | `retro`, `handoff`, `teach`, `writing-for-agents` | mattpocock |
+| 1 | `/grill-with-docs` | The agent interviews you in rounds until the feature is fully understood, and records domain terms and decisions as it goes. |
+| 2 | `/spec` | Writes the living spec: requirements (`FR-###`) with GIVEN/WHEN/THEN scenarios. Stops for your approval. |
+| 3 | `/design` *(coming)* | Domain model, modules, contracts and alternatives. Skip it for changes that don't need new structure. |
+| 4 | `/plan` | Breaks the spec into small, ordered tasks, each traced to the requirements it proves. Stops for your approval. |
+| 5 | `/implement` | Builds the tasks one at a time, test-first, one commit per task. Pauses at checkpoints. |
+| 6 | `/verify` | Runs every check and proves each scenario has a passing test. Gaps become new tasks: repeat 5 ↔ 6 until it reports **Converged**. |
+| 7 | `/review` *(coming)* | Three fresh reviewers check standards, tests and blast radius. They report findings and fix nothing. |
+| 8 | `/pr-walkthrough` | Builds an interactive local walkthrough of the PR for reviewers. |
+| 9 | `/pr` | Writes the PR body: a short visual summary, evidence, and how risky the merge is. You push. |
+
+### Fixing a bug
+
+`/diagnosing-bugs` → (`tdd` runs automatically) → `/review` → `/pr`. No spec needed.
+
+### Learning something mid-task
+
+1. `/handoff learn how <concept> applies to <our thing>`. This writes a handoff doc to `$TMPDIR`.
+2. Open a new session in a separate folder (e.g. `~/learning/<topic>/`), point it at the handoff file, and run `/teach`.
+3. Close the teaching session and resume the original one. Your main context stays clean.
+
+### Occasionally
+
+| You run | When |
+|---|---|
+| `/grilling` | To stress-test any plan or decision, without writing docs. |
+| `/idea-refine` | Before step 1, when the idea itself is still fuzzy. |
+| `/explain <target>` *(coming)* | To understand how some code works and why it's built that way. |
+| `/constraint-driven-development` | Once per project, to set the quality bar (`CONSTRAINTS.md`) that `/verify` enforces. |
+| `/create-verification-skill` | Once per project, to generate `verify-<app>`, which drives your real app as evidence for `/verify`. |
+| `/maintain-verification-skill` | Every so often, to keep `verify-<app>` in step with the app. |
+| `/security-and-hardening` | On changes that touch auth, user input or secrets. |
+| `/retro` → `/correct` | After a session that went badly: find what went wrong, then make the mistake impossible to repeat. |
+| `/unslop` | On any prose (docs, PR text) that reads like AI wrote it. |
+| `/principle-attack-the-premise` | When two fixes built on the same assumption have both failed. |
+
+## Skill reference
+
+**gstack-written**
+- **`spec`**: the living spec for one capability, at `.gstack/specs/<capability>/spec.md`. Requirements, scenarios, success criteria and test seams. Never implementation.
+- **`plan`**: turns an approved spec into `.gstack/changes/<name>/tasks.md`, as tracer-bullet tasks with verify commands, plus a coverage check (no FR without a task, no task without an FR).
+- **`implement`**: per task, red → green → commit. Logs anything not in the spec under Assumptions for you to veto, and never quietly cuts scope.
+- **`verify`**: evidence-based check of the branch against its spec. Each scenario gets a status of covered, partial, missing or contradicts, with `file:line`.
+- **`design`**, **`review`**, **`explain`**, and the Python pack: *coming next*.
+
+**Clarify**
+- **`grilling`** *(mattpocock)*: interviews you in rounds of questions, each with a recommended answer, and looks up facts itself.
+- **`grill-with-docs`** *(mattpocock)*: grilling plus `domain-modeling`. Keeps `.gstack/GLOSSARY.md` and ADRs up to date as you talk.
+- **`domain-modeling`** *(mattpocock)*: strategic DDD, meaning a shared domain language and bounded contexts. Writes an ADR only when a decision is hard to reverse.
+- **`idea-refine`** *(addyosmani)*: diverge then converge on a raw idea, producing a one-pager with a "Not Doing" list in `.gstack/ideas/`.
+
+**Build** (the agent uses these automatically)
+- **`tdd`** *(mattpocock)*: red-green at agreed seams, with named anti-patterns (implementation-coupled tests, mock drift, horizontal slicing).
+- **`codebase-design`** *(mattpocock)*: a vocabulary for deep modules: module, interface, seam, adapter, depth.
+- **`source-driven-development`** *(addyosmani)*: checks framework and SDK usage against the official docs for your exact version, and cites them.
+- **`code-simplification`** *(addyosmani)*: makes code clearer without changing behavior. Existing tests must still pass unchanged.
+- **`deprecation-and-migration`** *(addyosmani)*: removes old code safely using strangler and expand-contract patterns.
+- **`git-workflow-and-versioning`** *(addyosmani)*: atomic commits, trunk-based development, commit messages.
+
+**Verify and debug**
+- **`create-verification-skill`** / **`maintain-verification-skill`** *(pstack)*: generate and maintain a per-project `verify-<app>` skill: launch, health check, drive the app, capture evidence, clean up.
+- **`control-cli`** / **`control-ui`** *(cursor-team-kit)*: harnesses that drive a CLI (tmux/PTY) or a web UI (Playwright/CDP) one step at a time and capture evidence.
+- **`diagnosing-bugs`** *(mattpocock)*: requires a reliable reproduction command before any theory, then ranks testable hypotheses and finishes with a regression test.
+- **`principle-attack-the-premise`** *(pstack)*: after repeated failed fixes, write down and test the assumption they all share.
+
+**Review and ship**
+- **`security-and-hardening`** *(addyosmani)*: threat model plus OWASP checks, with "always / ask first / never" action tiers.
+- **`pr-walkthrough`** *(warp)*: an interactive D3 site with four views (system overview, data flow, dependencies, user actions) and a guided tour.
+- **`pr`** *(mattpocock)*: PR body built around the smallest useful visual, the strongest evidence, and how reversible the merge is.
+
+**Meta**
+- **`constraint-driven-development`** *(addyosmani)*: `.gstack/CONSTRAINTS.md`, where every rule names the command that checks it and limits only get stricter.
+- **`retro`** *(mattpocock)*: turns a session's mistakes into improvements to the agent's environment: checks, standards, docs.
+- **`correct`** *(pstack)*: fixes a repeated mistake at the strongest level available: architecture, then types, then a lint rule, then a test, then docs.
+- **`handoff`** / **`teach`** *(mattpocock)*: compact a session for a fresh agent; run a multi-session learning workspace.
+- **`unslop`** *(pstack)*: removes AI writing tells.
+- **`writing-for-agents`** *(mattpocock)*: style guide for writing skills and AGENTS.md (used by `retro`).
 
 **Hook (on by default):** blocks `git push`, `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`. Run those yourself.
 
