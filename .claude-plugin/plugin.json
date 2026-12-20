@@ -1,0 +1,21 @@
+{
+  "name": "gstack",
+  "version": "0.1.0",
+  "description": "Composable skills for disciplined software development: grill, spec, design, plan, implement, verify, review, ship.",
+  "keywords": [
+    "engineering",
+    "skills",
+    "spec-driven",
+    "tdd",
+    "ddd",
+    "code-review",
+    "python"
+  ],
+  "author": {
+    "name": "moghon92",
+    "url": "https://github.com/moghon92"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/moghon92/gstack",
+  "homepage": "https://github.com/moghon92/gstack"
+}
