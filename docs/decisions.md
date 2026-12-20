@@ -175,7 +175,7 @@ Uses glossary terms. Keeps `why`'s hedges as written.
 - Media: demo-gif, archify, Google repo-walkthrough, playwright-cli, vhs-demo, pr-lens, pretty-mermaid (the user chose only `pr-walkthrough`).
 
 ## v2 backlog
-Parallel `implement-spec`; arena, swarm, interrogate and doubt-driven review; prototype; wayfinder; browser, a11y, frontend and perf skills; formal verification; launch, CI/CD and wizard; no-comments; improve-codebase-architecture; a gstack `setup` skill (scaffolding `.gstack/` files and pyright strict); TypeScript/CDK, React and Terraform packs; a gstack CLI; a narrated demo video; `wa-guardrails` (Well-Architected preventive guardrails).
+Parallel `implement-spec`; arena, swarm, interrogate and doubt-driven review; prototype; wayfinder; browser, a11y, frontend and perf skills; formal verification; launch, CI/CD and wizard; no-comments; improve-codebase-architecture; a gstack `setup` skill (scaffolding `.gstack/` files and pyright strict); TypeScript/CDK, React and Terraform packs; a gstack CLI; a narrated demo video; `wa-guardrails` (Well-Architected preventive guardrails). Tabled from Q128–Q129: recommending AWS's `aws-core` and `deploy-on-aws` plugins as companions in the README, and a fourth `review` reviewer that runs a Well-Architected check when the diff touches infrastructure code.
 
 ## Build order (Q89)
 1. Plugin skeleton, `THIRD_PARTY_LICENSES.md`, and the 26 as-is skills plus the hook, with path edits.
