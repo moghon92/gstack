@@ -211,7 +211,7 @@ def browser_validate(html_path: Path, timeout_ms: int) -> tuple[bool, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate a pr-walkthrough generated HTML file.")
-    parser.add_argument("--html", required=True, type=Path, help="Path to .warp/pr-walkthrough/index.html")
+    parser.add_argument("--html", required=True, type=Path, help="Path to .gstack/pr-walkthrough/index.html")
     parser.add_argument("--require-browser", action="store_true", help="Fail if browser validation cannot be performed.")
     parser.add_argument("--timeout-ms", type=int, default=15000, help="Browser validation timeout.")
     args = parser.parse_args()

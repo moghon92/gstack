@@ -1,0 +1,17 @@
+{
+  "name": "gstack",
+  "owner": {
+    "name": "moghon92",
+    "url": "https://github.com/moghon92"
+  },
+  "description": "gstack: composable skills for disciplined software development.",
+  "plugins": [
+    {
+      "name": "gstack",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Composable skills for disciplined software development: grill, spec, design, plan, implement, verify, review, ship.",
+      "category": "engineering"
+    }
+  ]
+}

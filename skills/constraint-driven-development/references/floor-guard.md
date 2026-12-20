@@ -1,13 +1,13 @@
 # Floor guard: reference implementation
 
-Every numbered dimension in `CONSTRAINTS.md` maps to a de facto tool (Step 4). The **floor** does not: it is a diff-scoped check for the five moves in Step 6, and without a shipped reference every agent invents its own, so two runs (or a Python repo and a Go one) produce two different guards. That is the exact non-determinism this skill exists to remove.
+Every numbered dimension in `.gstack/CONSTRAINTS.md` maps to a de facto tool (Step 4). The **floor** does not: it is a diff-scoped check for the five moves in Step 6, and without a shipped reference every agent invents its own, so two runs (or a Python repo and a Go one) produce two different guards. That is the exact non-determinism this skill exists to remove.
 
 This is the reference. Adapt the patterns to your stack; keep the contract identical.
 
 ## Contract
 
 - **Input:** the diff between the merge base and the working tree (added *and* removed lines, plus untracked files). A guard that reads only `git diff` misses new files and staged-but-uncommitted work.
-- **Detects the five Step 6 moves:** a weakened threshold in `CONSTRAINTS.md`, a test made easier (`.skip`, a deleted test file, an assertion removed from a test that stayed), a silenced checker (a new suppression comment), unfinished work (a stub or empty `catch`), a new Exceptions row.
+- **Detects the five Step 6 moves:** a weakened threshold in `.gstack/CONSTRAINTS.md`, a test made easier (`.skip`, a deleted test file, an assertion removed from a test that stayed), a silenced checker (a new suppression comment), unfinished work (a stub or empty `catch`), a new Exceptions row.
 - **Exit codes:** `0` clean, `1` at least one floor violation (block the change), `2` the guard could not run (no merge base, not a git repo). Never let a `2` read as a `0`.
 - **Reports the rule and the location, never the matched secret value.** Redaction is not optional (Step 4).
 - **Tightening is silent, loosening is loud:** only surfaces moves that lower the bar.
@@ -16,7 +16,7 @@ This is the reference. Adapt the patterns to your stack; keep the contract ident
 
 ```js
 #!/usr/bin/env node
-// floor-guard.mjs — diff-scoped enforcement of the CONSTRAINTS.md floor.
+// floor-guard.mjs — diff-scoped enforcement of the .gstack/CONSTRAINTS.md floor.
 // Usage: node floor-guard.mjs [--base <ref>]   (default base: origin/main)
 import { execFileSync } from 'node:child_process';
 
@@ -116,7 +116,7 @@ for (const l of removed) {
   }
 }
 
-// 1b/2c. A rule in CONSTRAINTS.md weakened or removed. A rule is a floor bullet or a table row,
+// 1b/2c. A rule in .gstack/CONSTRAINTS.md weakened or removed. A rule is a floor bullet or a table row,
 // identified by the bullet's text before its first colon or by the row's first cell. Each number
 // carries a direction read from the words around it: a minimum (>=, at least, must not fall) is
 // loosened by going down, a maximum (<=, at most, under, must not grow) by going up. A number whose
@@ -188,6 +188,6 @@ process.exit(1);
 
 ## Adapting it
 
-- **Patterns are the only stack-specific part.** Add your language's suppression and stub forms to the three regexes; the diff plumbing, the CONSTRAINTS.md checks, and the exit codes stay as-is.
+- **Patterns are the only stack-specific part.** Add your language's suppression and stub forms to the three regexes; the diff plumbing, the .gstack/CONSTRAINTS.md checks, and the exit codes stay as-is.
 - **A `.constraintsignore`** (one glob per line) lets you exempt a path the guard would otherwise flag; check each added line's file against it before flagging, so a genuine exception is a tracked file rather than a loosened rule.
 - **This is a starting point, not a finished tool.** It is deliberately regex-shallow: it catches the cheap-road-to-green moves agents actually make, not a determined human hiding a change. That is the right trade for a check that runs on every diff. Once you outgrow it, move to a real runner (Escalation Path level 3).

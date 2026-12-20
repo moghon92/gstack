@@ -1,13 +1,13 @@
 ---
 name: constraint-driven-development
-description: Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews the user on which dimensions matter, supplies sane default thresholds when they have no number in mind, records everything in CONSTRAINTS.md, and watches the diff for a weakened bar — new @ts-ignore or eslint-disable suppressions, skipped or deleted tests, assertions stripped out, unimplemented stubs, thresholds edited down. Use when no quality bar is written down, when the user says "set up constraints" or "define our standards", when the user wants dimensions they care about — accessibility, web performance, coverage — set up as enforced constraints, when an agent keeps silencing checks or skipping tests to get to green, when you need a coverage or performance threshold and don't know what number to pick, or when an agent writes more code than anyone will read.
+description: Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews the user on which dimensions matter, supplies sane default thresholds when they have no number in mind, records everything in .gstack/CONSTRAINTS.md, and watches the diff for a weakened bar — new @ts-ignore or eslint-disable suppressions, skipped or deleted tests, assertions stripped out, unimplemented stubs, thresholds edited down. Use when no quality bar is written down, when the user says "set up constraints" or "define our standards", when the user wants dimensions they care about — accessibility, web performance, coverage — set up as enforced constraints, when an agent keeps silencing checks or skipping tests to get to green, when you need a coverage or performance threshold and don't know what number to pick, or when an agent writes more code than anyone will read.
 ---
 
 # Constraint-Driven Development
 
 ## Overview
 
-Other skills in this pack describe what good looks like. `code-review-and-quality` gives you five axes. `test-driven-development` gives you a cycle. `security-and-hardening` gives you a threat list. All of that lives in prose the agent reads and may or may not follow, and none of it survives the end of the session.
+Other skills in this pack describe what good looks like. `review` gives you five axes. `tdd` gives you a cycle. `security-and-hardening` gives you a threat list. All of that lives in prose the agent reads and may or may not follow, and none of it survives the end of the session.
 
 This skill produces something different: a written record of **this project's** bar, with numbers, that outlives the conversation and can be checked mechanically.
 
@@ -28,9 +28,9 @@ Apply this skill when:
 
 **When NOT to use:**
 
-- The project already has a `CONSTRAINTS.md` and the user isn't changing it — read it and follow it instead
+- The project already has a `.gstack/CONSTRAINTS.md` and the user isn't changing it — read it and follow it instead
 - One-off scripts, spikes, throwaway prototypes
-- The user wants a code review right now (`code-review-and-quality`) or a CI pipeline built (`ci-cd-and-automation`)
+- The user wants a code review right now (`review`) or a CI pipeline built (`ci-cd-and-automation`)
 - Pre-product-market-fit code with a two-week expected lifetime — the floor below is still worth it, the rest isn't
 
 ## Loading Constraints
@@ -90,7 +90,7 @@ DEFAULT if unsure: 90 seconds at task end, unlimited in CI.
 
 Stop at four. A twelve-question intake produces a config nobody understands and a user who regrets starting.
 
-### Step 3: Write CONSTRAINTS.md
+### Step 3: Write .gstack/CONSTRAINTS.md
 
 One file at the repo root. Any agent on any harness can read it, and a change to it shows up in review where it belongs.
 
@@ -137,7 +137,7 @@ number and no command in this column is an aspiration, not a constraint.
 | W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @<owner> | <YYYY-MM-DD> |
 ```
 
-Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
+Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read .gstack/CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
 
 ### Step 4: Install what each dimension needs
 
@@ -186,9 +186,9 @@ Add each one to the project's own script so it's reproducible without an agent:
 
 That mapping matters more than the tools. `check:fast` is what runs after an edit, `check:task` when the agent thinks it's done, `check:full` in CI. Run `check:a11y` after the preview is reachable, with `PREVIEW_URL` set (the example uses POSIX shell syntax).
 
-Before calling any row enforced, run its actual CI command against a known violation and a clean control. Confirm that the violation fails, the control passes, and scanner errors fail too. For a severity threshold, also confirm a below-threshold finding passes. Apply this to every dimension, including coverage and Lighthouse: generating a report alone does not enforce the number in `CONSTRAINTS.md`.
+Before calling any row enforced, run its actual CI command against a known violation and a clean control. Confirm that the violation fails, the control passes, and scanner errors fail too. For a severity threshold, also confirm a below-threshold finding passes. Apply this to every dimension, including coverage and Lighthouse: generating a report alone does not enforce the number in `.gstack/CONSTRAINTS.md`.
 
-The commands now live in two places — the `Checked by` column in `CONSTRAINTS.md` and these scripts. `CONSTRAINTS.md` is the canonical source: it carries the reason alongside each command and it shows up in review. The scripts are convenience wrappers that must mirror it, not a second source of truth; if they drift, the file wins.
+The commands now live in two places — the `Checked by` column in `.gstack/CONSTRAINTS.md` and these scripts. `.gstack/CONSTRAINTS.md` is the canonical source: it carries the reason alongside each command and it shows up in review. The scripts are convenience wrappers that must mirror it, not a second source of truth; if they drift, the file wins.
 
 ### Step 5: Wire it to the lifecycle
 
@@ -212,7 +212,7 @@ Someone will point out that if the agent writes the code and the checks, the che
 
 Agents don't craft clever loopholes. They hit a red check and take the cheapest road to green. Watch for these five moves in the diff, at review time:
 
-1. **The threshold moved.** A budget lowered, a severity dropped, a check removed from the fast stage. Compare `CONSTRAINTS.md` against its state at the branch point.
+1. **The threshold moved.** A budget lowered, a severity dropped, a check removed from the fast stage. Compare `.gstack/CONSTRAINTS.md` against its state at the branch point.
 2. **A test got easier.** `.skip` added, a test file deleted, assertions pulled out of tests that stayed.
 3. **A checker got silenced.** New `@ts-ignore` or `eslint-disable`. Four suppressions deserve special attention because they switch off a check you're relying on: `istanbul ignore` drops code from coverage instead of testing it, `Stryker disable` hides a surviving mutant, `nosemgrep` and `gitleaks:allow` do it for security findings.
 4. **Work is unfinished.** A stub that throws, an empty `catch` turning a failure into silence, a `TODO` standing where the implementation should be.
@@ -260,7 +260,7 @@ State the number and the reason together. A threshold without a rationale gets d
 
 Constraints work at three levels of teeth. Start at the first.
 
-1. **Written only.** `CONSTRAINTS.md` exists and agents read it. Costs nothing, catches the honest mistakes, relies on the agent complying.
+1. **Written only.** `.gstack/CONSTRAINTS.md` exists and agents read it. Costs nothing, catches the honest mistakes, relies on the agent complying.
 2. **Scripted.** An `npm run check` (or `make check`) that runs the fast checks, wired into your agent's post-edit hook and your CI. Deterministic, no new dependency.
 3. **Tool-backed.** A dedicated runner that handles diff scoping, budgets, ratchets, and the guard checks. Use when the config outgrows a shell script. The floor-guard reference in [references/floor-guard.md](references/floor-guard.md) is the starting point for the guard-checks half of this.
 
@@ -285,20 +285,20 @@ Stop and reconsider if you notice:
 
 - The interview ran past four questions, or produced a config the user can't explain
 - A budget was set that the codebase fails today, with no plan to reach it
-- A dimension was written into CONSTRAINTS.md with a number but no tool behind it
+- A dimension was written into .gstack/CONSTRAINTS.md with a number but no tool behind it
 - A checker was hand-rolled when a de facto one exists, so the team's existing config is ignored
 - Every constraint is checked by the project's own test suite, with no external opinion
-- `CONSTRAINTS.md` changed in the same commit as the feature that was failing
+- `.gstack/CONSTRAINTS.md` changed in the same commit as the feature that was failing
 - An exception has no owner, or an expiry more than a year out
 - The agent proposed relaxing a threshold instead of fixing the code
 - Slow checks landed in the edit loop and someone has started passing `--no-verify`
-- Nobody has opened `CONSTRAINTS.md` since it was written
+- Nobody has opened `.gstack/CONSTRAINTS.md` since it was written
 
 ## Verification
 
 The skill was applied correctly when:
 
-- [ ] `CONSTRAINTS.md` exists, and every number in it has a stated reason
+- [ ] `.gstack/CONSTRAINTS.md` exists, and every number in it has a stated reason
 - [ ] The floor is enforced and passes on the current codebase without changes
 - [ ] Every dimension the user picked has a tool installed and a command that runs today
 - [ ] Each constraint says where it runs, and the fast stage stays under a few seconds
@@ -312,8 +312,8 @@ The skill was applied correctly when:
 ## See Also
 
 - `interview-me` — the one-question-at-a-time discipline this skill's intake borrows
-- `code-review-and-quality` — how to review; this skill decides what the review enforces
+- `review` — how to review; this skill decides what the review enforces
 - `ci-cd-and-automation` — building the pipeline these constraints run in
-- `test-driven-development` — the suite that coverage and mutation constraints measure
+- `tdd` — the suite that coverage and mutation constraints measure
 - `security-and-hardening` — what the security dimension should contain
 - `performance-optimization` — where the performance numbers come from

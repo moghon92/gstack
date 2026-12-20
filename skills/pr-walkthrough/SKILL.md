@@ -12,7 +12,7 @@ This skill is an experiment in canvas-based PR comprehension. Do not reproduce t
 This skill is not a code-review skill. Do not generate new review findings, approve/request-changes recommendations, or exhaustive critique. Use the full codebase at the PR/head commit, the PR diff, PR description, specs changed by the PR, and existing review comments from humans or agents to produce orientation maps that help a reviewer understand the change quickly.
 ## Output
 Create a self-contained site at:
-- `.warp/pr-walkthrough/index.html`
+- `.gstack/pr-walkthrough/index.html`
 The site must be loadable directly from the local filesystem with a `file://` URL. Do not require a dev server, package install, bundler, or build step.
 Prefer one self-contained HTML file with inline CSS, inline JavaScript, and inline data. If splitting files is unavoidable, use only relative local files and avoid `fetch()` because browser restrictions can block local file reads.
 D3 should be loaded from a pinned official release on a reputable CDN. Use the helper script's default unless there is a concrete reason to change it:
@@ -21,8 +21,7 @@ Do not use unpinned `latest` URLs, unofficial builds, or dynamic package ranges.
 For reusable deterministic D3 rendering, prefer the helper script at `scripts/d3_canvas_runtime.py`. It emits Brandalf-aligned CSS, an inline runtime loader that defines the renderer before injecting the pinned D3 script, and a graph renderer with zoom, pan, graph switching, search, node details, fit-to-view, and guided tour controls. Use this helper rather than writing one-off D3 setup code in each generated walkthrough.
 The generated canvas must be treated as generated code that requires validation. Before reporting that a walkthrough is ready, run `scripts/validate_d3_canvas.py` against the generated HTML. If the canvas fails to initialize, D3 fails to load, required graphs are missing, tour controls do not work, nodes/edges do not render, or browser validation cannot be performed in an environment where it should be available, debug and regenerate before saying the walkthrough is ready. If a browser-capable environment is genuinely unavailable, report canvas rendering as unverified instead of ready.
 ## Brand styling
-Use the `brandalf` skill when generating or revising walkthrough visual design. Brandalf points to the hosted Warp brand source of truth; fetch and apply it before writing the HTML/CSS for the walkthrough. If the hosted brand source is unavailable, proceed with the fallback tokens below and report the caveat in the final response.
-Apply these Brandalf-derived defaults unless the fetched brand source says otherwise:
+Apply these Brandalf-derived defaults:
 - Use a Warp dark surface: `#121212` for the page background, `#1e1e1d`/`#292929` for panels, and `#faf9f6` or `#ffffff` for text.
 - Use Warp pink accent `#a43787` intentionally for active states, key links, focus rings, selected tour steps, and high-emphasis labels. Use secondary green `#34895c`, blue `#2e5d9e`, and purple `#754dac` as graph colors.
 - Use Matter for UI/body text with `DM Sans, system-ui, sans-serif` fallback. Use Matter Mono for code, metadata, canvas labels, coordinates, file paths, and machine-oriented snippets with `Roboto Mono, ui-monospace, monospace` fallback.
@@ -80,9 +79,9 @@ Look for screenshots, mocks, videos, and design artifacts that can help reviewer
 - The GitHub PR body, comments, reviews, and linked issue descriptions.
 - Images or videos attached to the PR, including GitHub-hosted images, local screenshots, Loom links, or other linked demos.
 - Files changed by the PR that are images, SVGs, mock data, design assets, or screenshot fixtures.
-- Local artifacts under `.warp/`, test output directories, or repository-specific screenshot locations.
+- Local artifacts under `.gstack/`, test output directories, or repository-specific screenshot locations.
 - Figma links in the PR, specs, comments, or issue text. If a Figma MCP server or other Figma access is available, use it to inspect the relevant frames and export or screenshot the mock when practical.
-Use visual artifacts as node attachments or detail-panel figures, not as a replacement for explaining the diff. Download or export any external image/mock needed by the static walkthrough into `.warp/pr-walkthrough/assets/` and reference it with a relative path, or embed it as a data URI when simpler. Do not hotlink remote images in the generated HTML.
+Use visual artifacts as node attachments or detail-panel figures, not as a replacement for explaining the diff. Download or export any external image/mock needed by the static walkthrough into `.gstack/pr-walkthrough/assets/` and reference it with a relative path, or embed it as a data URI when simpler. Do not hotlink remote images in the generated HTML.
 ### 3. Build GitHub diff links
 Every changed file reference, node attachment, code excerpt, file path, and dependency edge should link back to the exact file in the GitHub PR diff when the PR URL is known. Prefer links to the PR's **Files changed** tab rather than branch blobs.
 Use this GitHub PR diff URL format:
@@ -212,11 +211,11 @@ Required content behavior:
 - Visual artifacts should appear as node attachments in the detail panel.
 - For tiny and small PRs, represent missing specs, review discussion, and visuals as terse detail-panel notes on an existing node instead of standalone nodes, unless they materially change how the reviewer should read the PR.
 - Use Brandalf-aligned Warp styling: dark `#121212` surfaces, off-white text, Matter/Matter Mono typography, pink active accents, and graph colors from the brand palette.
-Use helper output:
+Use helper output (`<skill-dir>` is the directory containing this SKILL.md):
 ```bash
-python3 .agents/skills/pr-walkthrough/scripts/d3_canvas_runtime.py --css
-python3 .agents/skills/pr-walkthrough/scripts/d3_canvas_runtime.py --runtime
-python3 .agents/skills/pr-walkthrough/scripts/d3_canvas_runtime.py --template --data graph.json > .warp/pr-walkthrough/index.html
+python3 <skill-dir>/scripts/d3_canvas_runtime.py --css
+python3 <skill-dir>/scripts/d3_canvas_runtime.py --runtime
+python3 <skill-dir>/scripts/d3_canvas_runtime.py --template --data graph.json > .gstack/pr-walkthrough/index.html
 ```
 ### 7. Validate the walkthrough
 Before finishing:
@@ -235,11 +234,11 @@ Before finishing:
 13. Confirm the site uses Brandalf/Warp styling.
 14. Run the reusable validator:
 ```bash
-python3 .agents/skills/pr-walkthrough/scripts/validate_d3_canvas.py --html .warp/pr-walkthrough/index.html --require-browser
+python3 <skill-dir>/scripts/validate_d3_canvas.py --html .gstack/pr-walkthrough/index.html --require-browser
 ```
 Do not report the walkthrough as ready if validation fails or cannot be performed in a browser-capable environment; fix the graph or report rendering as unverified.
 ### 8. Optional public publishing with Cloudflare Pages
-By default, keep walkthrough artifacts under `.warp/pr-walkthrough/` and out of version control. If the user asks for a publicly accessible URL or a repeatable CLI publishing workflow, prefer Cloudflare Pages Direct Upload after the walkthrough has passed validation.
+By default, keep walkthrough artifacts under `.gstack/pr-walkthrough/` and out of version control. If the user asks for a publicly accessible URL or a repeatable CLI publishing workflow, prefer Cloudflare Pages Direct Upload after the walkthrough has passed validation.
 Prerequisites:
 - The user needs a Cloudflare account.
 - For local interactive use, run Wrangler login once:
@@ -252,14 +251,14 @@ npx wrangler pages project create warp-pr-walkthroughs --production-branch main
 ```
 Use the generated walkthrough directory as the upload root:
 ```bash
-npx wrangler pages deploy .warp/pr-walkthrough \
+npx wrangler pages deploy .gstack/pr-walkthrough \
   --project-name warp-pr-walkthroughs \
   --branch pr-<pr-number>-$(git rev-parse --short HEAD) \
   --commit-dirty=true
 ```
 For a stable “latest walkthrough” URL, deploy to the production branch instead:
 ```bash
-npx wrangler pages deploy .warp/pr-walkthrough \
+npx wrangler pages deploy .gstack/pr-walkthrough \
   --project-name warp-pr-walkthroughs \
   --branch main \
   --commit-dirty=true
@@ -274,7 +273,7 @@ https://pr-<pr-number>-<sha>.warp-pr-walkthroughs.pages.dev
 ```
 Important publishing caveats:
 - Newly created Cloudflare Pages projects may serve the production URL before preview-subdomain TLS has finished provisioning. If a preview URL fails in Chrome with `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`, wait and retry, or deploy to `--branch main` and use the production URL for immediate sharing.
-- If `wrangler` warns that the working directory has uncommitted changes, pass `--commit-dirty=true` for generated `.warp/` artifacts that should not be committed.
+- If `wrangler` warns that the working directory has uncommitted changes, pass `--commit-dirty=true` for generated `.gstack/pr-walkthrough/` artifacts that should not be committed.
 - For private code or sensitive PR context, do not publish to a public URL unless the user explicitly accepts that exposure. Use protected hosting, Cloudflare Access, or a local `file://` URL instead.
 - Post only the short public URL in PR comments; do not commit or embed the generated HTML artifact in the repository unless the user explicitly asks.
 ## Orientation heuristics
