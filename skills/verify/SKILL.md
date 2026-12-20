@@ -27,7 +27,7 @@ For every FR and every one of its scenarios, find the test that exercises it at 
 
 For requirements removed on this branch (compare with `git diff <base> -- <spec path>`, where `<base>` is the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`, else `main`, else `master`; if none exists, the root commit)), check that the behavior is actually gone.
 
-Also trace each `SC-###` to the test, command or observation that measures it; one with nothing is WARNING. Turn each Edge Case listed in the spec into a check the same way.
+Also trace each `SC-###` to the test, command or observation that measures it; one with nothing is WARNING. For each NFR in `.gstack/architecture/architecture.md` that this change affects, run its **Checked by** command if it can run locally; record the rest (alarms, load tests against deployed stacks) as NOT VERIFIED with why. Turn each Edge Case listed in the spec into a check the same way.
 
 **At a checkpoint** (tasks remain unticked), trace only the FRs of ticked tasks. FRs whose tasks are still open are reported as `not built yet`, not as gaps.
 

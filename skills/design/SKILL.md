@@ -13,7 +13,7 @@ Skip `/design` when the change fits inside existing modules and adds no new cont
 ## 1. Load
 
 - Read `.gstack/specs/<capability>/spec.md`. If its status isn't `approved`, stop and point the user to `/spec`.
-- Read `.gstack/GLOSSARY.md`, the ADRs in `.gstack/adr/` for this area, and `.gstack/CONSTRAINTS.md` if it exists.
+- Read `.gstack/GLOSSARY.md`, the ADRs in `.gstack/adr/` for this area, `.gstack/CONSTRAINTS.md` if it exists, and `.gstack/architecture/architecture.md` if it exists. Modules live inside one container from its container diagram; contracts between containers follow that diagram, and the NFRs set limits the design must meet. If the change needs a new container or breaks an NFR, stop and point the user to `/architecture`.
 - Read enough code to name the modules this change touches and the patterns they already follow. Follow existing patterns unless the design says why not.
 - If a term you need isn't in the glossary, or is ambiguous, stop and resolve it with `domain-modeling`. Strategic design (language and bounded contexts) belongs there; this skill only uses it.
 

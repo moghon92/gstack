@@ -39,9 +39,9 @@ Settled with the user on 2026-12-20 through a `grilling` session. Q-numbers refe
 - Decisions worth keeping become ADRs before a change folder is deleted. (Q37)
 - Tasks are local `tasks.md` only. No issue tracker. (Q40)
 
-## gstack-written skills (9)
+## gstack-written skills (10)
 
-`spec`, `plan`, `implement`, `verify`, `design`, `review`, `explain`, plus two model-invocable references: `python` (the Python pack) and `ai-guardrails` (the shared checklist).
+`spec`, `plan`, `implement`, `verify`, `architecture`, `design`, `review`, `explain`, plus two model-invocable references: `python` (the Python pack) and `ai-guardrails` (the shared checklist).
 
 ### `spec` (Q25–Q36)
 Combines ideas from MP, AO, SK and OpenSpec. One spec per **capability**, edited in place on the feature branch. Used for features; bugs skip it.
@@ -63,6 +63,17 @@ Combines ideas from MP, AO, SK and OpenSpec. One spec per **capability**, edited
 - Process: build a capability map if the request bundles several capabilities (AO). Write the spec from the grilling conversation without re-interviewing (MP). Run the quality checklist, up to 3 passes (SK). Stop and wait for explicit approval (AO).
 - No implementation decisions in the spec; those go in `design`. Test seams are the exception. (Q33)
 - Include a glossary-terms check against `GLOSSARY.md` and a short anti-excuse table. Leave out Key Entities. (Q36)
+
+### `architecture` (Q127–Q131)
+Living system architecture at `.gstack/architecture/architecture.md`, run after `spec` and before `design` for new systems and cross-container changes:
+- C4 levels 1–2 (context, containers) in Mermaid; levels 3–4 only on request.
+- `NFR-###` per AWS Well-Architected pillar, each measurable with a **Checked by**; vague targets rejected, contradictions flagged (AIDLC `nfr-requirements` ideas).
+- How each NFR is met, mapped to a container or AWS resource (AIDLC `nfr-design`).
+- AWS deployment facets, services table, Mermaid deployment diagram, operability (metrics, alarms, SLOs, rollout, rollback) (AIDLC `infrastructure-design`).
+- Pillar-by-pillar pass with questions and anti-patterns (AIDLC Well-Architected knowledge, own words).
+- Optional companions, called only when installed: `aws-architecture-diagram` (`awslabs/agent-plugins`, deploy-on-aws) and `aws-well-architected-review` (`aws/agent-toolkit-for-aws`, aws-core).
+- `design`, `plan` and `verify` read it when it exists.
+- Skipped: `drawio-skill`, the `wshobson/agents` C4 plugin (Q130); `wa-guardrails` to v2 (Q131).
 
 ### `design` (Q41–Q44, Q91)
 Writes `.gstack/changes/<name>/design.md`:
@@ -152,7 +163,7 @@ Uses glossary terms. Keeps `why`'s hedges as written.
 | Writing | `unslop` | cursor/plugins (pstack) | |
 
 ## Workflows (README; Q85, Q97)
-- **feature:** `grill-with-docs` → `spec` → `design` → `plan` → `implement` → `verify` → `review` → `pr-walkthrough` → `pr`
+- **feature:** `grill-with-docs` → `spec` → (`architecture`) → `design` → `plan` → `implement` → `verify` → `review` → `pr-walkthrough` → `pr`
 - **bug / small fix:** `diagnosing-bugs` → `tdd` → `review` → `pr` (no spec; Q35)
 - **learning detour:** `/handoff <purpose>` → new session in a separate folder → `/teach` → return
 - PR media: the interactive walkthrough is generated locally and linked from the PR. Real hover and click can't run inside a PR body (Q95). Nothing is uploaded or attached without the user's approval (Q96).
@@ -164,7 +175,7 @@ Uses glossary terms. Keeps `why`'s hedges as written.
 - Media: demo-gif, archify, Google repo-walkthrough, playwright-cli, vhs-demo, pr-lens, pretty-mermaid (the user chose only `pr-walkthrough`).
 
 ## v2 backlog
-Parallel `implement-spec`; arena, swarm, interrogate and doubt-driven review; prototype; wayfinder; browser, a11y, frontend and perf skills; formal verification; launch, CI/CD and wizard; no-comments; improve-codebase-architecture; a gstack `setup` skill (scaffolding `.gstack/` files and pyright strict); TypeScript/CDK, React and Terraform packs; a gstack CLI; a narrated demo video.
+Parallel `implement-spec`; arena, swarm, interrogate and doubt-driven review; prototype; wayfinder; browser, a11y, frontend and perf skills; formal verification; launch, CI/CD and wizard; no-comments; improve-codebase-architecture; a gstack `setup` skill (scaffolding `.gstack/` files and pyright strict); TypeScript/CDK, React and Terraform packs; a gstack CLI; a narrated demo video; `wa-guardrails` (Well-Architected preventive guardrails).
 
 ## Build order (Q89)
 1. Plugin skeleton, `THIRD_PARTY_LICENSES.md`, and the 26 as-is skills plus the hook, with path edits.

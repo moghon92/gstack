@@ -13,7 +13,7 @@ This is planning only. Read code to place tasks; write nothing but `tasks.md`.
 ## 1. Load
 
 - Read `.gstack/specs/<capability>/spec.md`. If its status isn't `approved`, stop and point the user to `/spec`.
-- Read `.gstack/changes/<name>/design.md` if it exists, and `.gstack/CONSTRAINTS.md` if it exists.
+- Read `.gstack/changes/<name>/design.md` if it exists, `.gstack/CONSTRAINTS.md` if it exists, and `.gstack/architecture/architecture.md` if it exists.
 - Read enough code to name the files each task touches and the commands that verify them.
 - If `tasks.md` already exists with unchecked tasks, update it in place and confirm the changes with the user. Never replace it.
 
@@ -73,6 +73,7 @@ Coverage: <FRs with tasks>/<total FRs>
 | Task with no FR that isn't `[prefactor]` or `[setup]` (orphan) | CRITICAL |
 | Scenario with no acceptance line | WARNING |
 | SC-### with no task that measures it | WARNING |
+| NFR-### the change affects with no task and no existing **Checked by** | WARNING |
 | Spec, design and tasks contradict each other, or terms drift from `GLOSSARY.md` | WARNING |
 
 Fix every CRITICAL before you finish.
