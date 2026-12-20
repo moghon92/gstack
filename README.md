@@ -24,11 +24,11 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 |---|---|---|
 | 1 | `/grill-with-docs` | The agent interviews you in rounds until the feature is fully understood, and records domain terms and decisions as it goes. |
 | 2 | `/spec` | Writes the living spec: requirements (`FR-###`) with GIVEN/WHEN/THEN scenarios. Stops for your approval. |
-| 3 | `/design` *(coming)* | Domain model, modules, contracts and alternatives. Skip it for changes that don't need new structure. |
+| 3 | `/design` | Domain model, modules, contracts and alternatives. Skip it for changes that don't need new structure. |
 | 4 | `/plan` | Breaks the spec into small, ordered tasks, each traced to the requirements it proves. Stops for your approval. |
 | 5 | `/implement` | Builds the tasks one at a time, test-first, one commit per task. Pauses at checkpoints. |
 | 6 | `/verify` | Runs every check and proves each scenario has a passing test. Gaps become new tasks: repeat 5 ↔ 6 until it reports **Converged**. |
-| 7 | `/review` *(coming)* | Three fresh reviewers check standards, tests and blast radius. They report findings and fix nothing. |
+| 7 | `/review` | Three fresh reviewers check standards, tests and blast radius. They report findings and fix nothing. |
 | 8 | `/pr-walkthrough` | Builds an interactive local walkthrough of the PR for reviewers. |
 | 9 | `/pr` | Writes the PR body: a short visual summary, evidence, and how risky the merge is. You push. |
 
@@ -48,7 +48,7 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 |---|---|
 | `/grilling` | To stress-test any plan or decision, without writing docs. |
 | `/idea-refine` | Before step 1, when the idea itself is still fuzzy. |
-| `/explain <target>` *(coming)* | To understand how some code works and why it's built that way. |
+| `/explain <target> [how\|why]` | To understand how some code works and why it's built that way. |
 | `/constraint-driven-development` | Once per project, to set the quality bar (`CONSTRAINTS.md`) that `/verify` enforces. |
 | `/create-verification-skill` | Once per project, to generate `verify-<app>`, which drives your real app as evidence for `/verify`. |
 | `/maintain-verification-skill` | Every so often, to keep `verify-<app>` in step with the app. |
@@ -64,7 +64,11 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 - **`plan`**: turns an approved spec into `.gstack/changes/<name>/tasks.md`, as tracer-bullet tasks with verify commands, plus a coverage check (no FR without a task, no task without an FR).
 - **`implement`**: per task, red → green → commit. Logs anything not in the spec under Assumptions for you to veto, and never quietly cuts scope.
 - **`verify`**: evidence-based check of the branch against its spec. Each scenario gets a status of covered, partial, missing or contradicts, with `file:line`.
-- **`design`**, **`review`**, **`explain`**, and the Python pack: *coming next*.
+- **`design`**: `.gstack/changes/<name>/design.md`: domain model (invariants tied to FRs, states, policies), modules and seams, contracts, at least 2 alternatives, and a complexity table. Skip it when nothing new needs structure.
+- **`review`**: three fresh subagents (standards, tests with mutation checks, blast radius with a proven safety fact) report side by side. Checks change size first. Findings only.
+- **`explain`**: how some code works (mental model, flow, ownership) and why it is that way (from commits, PRs and ADRs, with inferences marked).
+- **`ai-guardrails`** (the agent uses it automatically): a checklist of failure modes common in AI-written code, such as silently fixing bad input, one rule with two owners, broad excepts and hidden globals. Used by `design` and `review`.
+- **`python`** (the agent uses it automatically): uv, ruff, pyright strict and pytest in `pyproject.toml`; strict Pydantic models; a `DomainError` hierarchy; `Protocol` seams with a `Clock`.
 
 **Clarify**
 - **`grilling`** *(mattpocock)*: interviews you in rounds of questions, each with a recommended answer, and looks up facts itself.
@@ -114,4 +118,4 @@ gstack skills write to `.gstack/` in your project:
 
 ## Credits
 
-Most skills are copied from mattpocock/skills, addyosmani/agent-skills, cursor/plugins (pstack, cursor-team-kit) and warpdotdev/common-skills, with path edits only. Licenses are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+Most skills are copied from mattpocock/skills, addyosmani/agent-skills, cursor/plugins (pstack, cursor-team-kit) and warpdotdev/common-skills, with path edits only. `design`, `review`, `explain` and `ai-guardrails` adapt ideas from the same repos, and the `python` skill and guardrails draw on [ArjanCodes' Software Design Mastery examples](https://gitlab.com/moonlight-echo/tropical-dice) (MIT). Licenses are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).

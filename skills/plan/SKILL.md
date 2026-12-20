@@ -22,7 +22,7 @@ This is planning only. Read code to place tasks; write nothing but `tasks.md`.
 - **Tracer bullets:** each task is a thin vertical slice through every layer it needs. It leaves the system working and makes at least one FR scenario pass end to end at its agreed seam. Size each task to fit one context window.
 - **Prefactor first:** behavior-neutral refactors that make the change easy go before the tasks that need them, tagged `[prefactor]`.
 - **Expand–contract** for wide refactors: add the new path, migrate callers, then remove the old path, each as its own task.
-- **Setup first:** if the project can't yet run every check `/verify` runs (for Python: pytest, `ruff check`, `ruff format --check`, `pyright`, configured in `pyproject.toml`), the first task is `T000 [setup]`. Its Acceptance lists each tool, and its Verify runs each one.
+- **Setup first:** if the project can't yet run every check `/verify` runs (for Python: pytest, `ruff check`, `ruff format --check`, `pyright`, configured in `pyproject.toml` as the `python` skill shows), the first task is `T000 [setup]`. Its Acceptance lists each tool, and its Verify runs each one.
 - **Order:** the first slice is a walking skeleton of the P1 story. After that, follow story priority and blocking edges.
 - **Cross-FR scenarios:** when a scenario's GIVEN or THEN relies on another FR's behavior (e.g. "its statement is empty"), put both FRs in the same task, or mark the scenario `(green-early)` in its Acceptance line so `/implement` expects it to pass at once.
 

@@ -39,7 +39,9 @@ Settled with the user on 2026-12-20 through a `grilling` session. Q-numbers refe
 - Decisions worth keeping become ADRs before a change folder is deleted. (Q37)
 - Tasks are local `tasks.md` only. No issue tracker. (Q40)
 
-## gstack-written skills (7)
+## gstack-written skills (9)
+
+`spec`, `plan`, `implement`, `verify`, `design`, `review`, `explain`, plus two model-invocable references: `python` (the Python pack) and `ai-guardrails` (the shared checklist).
 
 ### `spec` (Q25–Q36)
 Combines ideas from MP, AO, SK and OpenSpec. One spec per **capability**, edited in place on the feature branch. Used for features; bugs skip it.
@@ -113,8 +115,9 @@ Uses glossary terms. Keeps `why`'s hedges as written.
 - Seams: caller-side `Protocol`s, including `Clock`. Synchronous core, async only in adapters.
 - IDs: `NewType` (or a value object when the ID has rules); no plain `type X = str`.
 - Reject invalid data; never normalize it.
-- Source of learnings: `docs/research/tropical-dice-learnings.md` (ArjanCodes course repo). Check its license before reusing any wording; until then, use our own words and link to it. (Q60)
-- **Shared AI-guardrail checklist**: one reference file loaded by `design` and `review`, with language-agnostic checks plus a Python section. (Q59)
+- Source of learnings: `docs/research/tropical-dice-learnings.md` (ArjanCodes course repo). Its license is MIT (checked); the pack is written in our own words and credits it in the README. (Q60)
+- Shipped as the `python` skill.
+- **Shared AI-guardrail checklist**: language-agnostic checks plus a Python section, loaded by `design` and `review`. (Q59) Shipped as the model-invocable `ai-guardrails` skill rather than a file inside one skill, so it still works when skills are installed one at a time.
 
 ## As-is skills (26 + 1 hook)
 
