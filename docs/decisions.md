@@ -135,7 +135,7 @@ Uses glossary terms. Keeps `why`'s hedges as written.
 | Phase | Skill | Source | Notes |
 |---|---|---|---|
 | Clarify | `grilling` | mattpocock/skills | Main interview (`/grilling`). `grill-me` dropped as a redundant wrapper (Q90). |
-| Clarify | `grill-with-docs` | mattpocock/skills | grilling + domain-modeling |
+| Clarify | `grill-with-docs` | mattpocock/skills | grilling + domain-modeling. **Exception to as-is (Q137):** adds `REQUIREMENTS-TREE.md` (the user's own 8-step requirements framework: actors, use cases, extensions → FRs → cut, success metrics, scale, NFRs, entities, playback) and one line to use it for new products, systems and features. Its insights also went into `spec`, `architecture` and `design` (Q133–Q135). |
 | Clarify | `domain-modeling` | mattpocock/skills | Strategic DDD, GLOSSARY.md, ADRs |
 | Clarify | `idea-refine` | addyosmani/agent-skills | |
 | Design | `codebase-design` | mattpocock/skills | Reference; `tdd` depends on it (Q91) |

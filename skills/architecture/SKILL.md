@@ -18,16 +18,29 @@ Run it when starting a new system, adding or splitting a container (a service, f
 
 ## 2. Ask for the numbers
 
-NFRs need targets, and only the user knows most of them. Ask once, in one round, grouped by pillar. Number each question and give a recommended answer, worded so that "yes" accepts it. Ask only where the answer changes the architecture; default the rest and record each default as an assumption. Typical questions:
+NFRs need targets, and only the user knows most of them. Start from the interview's playback if there is one. Ask once, in one round. Number each question and give a recommended answer, worded so that "yes" accepts it. Ask only where the answer changes the architecture; default the rest and record each default as an assumption.
 
-- Expected load (users, requests per second at peak, data volume and growth).
-- Latency target at p95/p99 for the main user action.
-- Availability target and the cost of an hour of downtime; RPO and RTO.
-- Data sensitivity (PII, payment, health) and any compliance regime.
-- Monthly budget, or cost per user or transaction.
-- Regions, and whether data must stay in one.
+**Scale first: the 2–3 numbers that drive the design,** each with its "so what". Round hard; the order of magnitude is what matters.
+- Load: daily users, peak concurrency, and `requests/s ≈ daily users × actions per day ÷ 86,400` ("about 100K reads/s, so a cache in front of the database").
+- The **read/write ratio**: read-heavy points to caches, replicas and precomputing; write-heavy to partitioning, queues and append-only storage.
+- Data size and growth, and traffic shape (spikes, hot keys).
+- **Pick the right unit.** Sometimes per-unit-of-work numbers matter more than fleet traffic (tokens or minutes per task, file size per upload).
 
-Reject vague answers ("fast", "highly available", "secure") and ask again with a concrete option. Point out targets that contradict each other (99.99% availability on a single-AZ budget).
+**Then NFRs, asked as trade-offs**, never "should it scale?":
+
+| Trade-off | Question to ask | What it changes |
+|---|---|---|
+| Consistency vs availability | "Is it OK if a change takes a few seconds to show up?" | Eventual consistency with async fan-out, or strong consistency |
+| Latency | "The main action in under 200 ms at p95?" | Precompute, or compute on read |
+| Durability | "Can we ever lose a message or payment?" | Replication, a write-ahead log, exactly-once handling |
+| Availability | "What does an hour of downtime cost? RPO and RTO?" | Multi-AZ, multi-region, backup and restore |
+| Freshness | "How stale can reports be?" | Batch or streaming |
+| Geography | "Global, or one region? Must data stay in one?" | Multi-region, CDN, data residency |
+| Security | "What data is sensitive (PII, payment, health)? Any compliance regime?" | Encryption, isolation, audit |
+| Cost | "Monthly budget, or cost per user or transaction?" | Serverless vs provisioned, caching, retention |
+| Autonomy vs control (agents) | "How much should it do without asking?" | Permission tiers, approvals, sandboxing |
+
+Reject vague answers ("fast", "highly available", "secure") and ask again with a concrete option. Keep **durability** (don't lose data) apart from **reliability** (keep working through failures). Point out targets that contradict each other (99.99% availability on a single-AZ budget).
 
 ## 3. Write
 
@@ -41,6 +54,8 @@ Follow [TEMPLATE.md](TEMPLATE.md). Delete sections that don't apply instead of w
 **NFRs**, one per pillar of the AWS Well-Architected Framework that applies: operational excellence, security, reliability, performance efficiency, cost optimization and sustainability.
 - ID `NFR-###`, one SHALL each, with a number: `NFR-003: The system SHALL return the statement in under 300 ms at p95 at 50 requests/s.`
 - Each NFR has a **Checked by**: the test, load test, alarm, IaC check or review that shows it holds. An NFR with no check is a wish.
+- Each NFR links back to a scale number, an FR, or an extension the spec routed here.
+- **Say which classic NFRs don't apply, and why** ("single writer with local state, so consistency isn't a concern"), in a short list under the table.
 - IDs are stable, as in `spec`: new ones take the next free number, removed ones are deleted, nothing is renumbered.
 
 **How each NFR is met:** for each NFR, the pattern that meets it and the container or AWS resource that carries it. For example: retries with backoff and jitter, a circuit breaker, multi-AZ, caching, queue-based decoupling, idempotent consumers, encryption at rest with KMS, least-privilege IAM, autoscaling limits, or a lifecycle policy. Every NFR maps to something, or says why it needs nothing.

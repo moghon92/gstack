@@ -15,6 +15,7 @@ Synthesize, don't re-interview. Record each gap as an assumption or an open ques
 ## 1. Scope
 
 - List the capabilities the request touches. If it bundles several capabilities that can each be tested on their own, propose a **capability map** (one line each: `id: objective (depends on: …)`), agree it with the user, save it to `.gstack/specs/capability-map.md`, then spec one capability at a time in dependency order.
+- Pick up the playback from the interview (`/grill-with-docs` ends with one): actors, the core use case and its variants, FRs by actor, success metrics and what was cut. Scale numbers and NFRs go to `/architecture`; entities go to `/design`.
 - If `spec.md` already exists, read all of it. You will add, modify or remove requirements in place. Bump `v<N>` in the title when existing behavior changes.
 
 **Done when:** you know which file you are writing and whether it is new or an update.
@@ -35,12 +36,15 @@ Propose the **seams** where the requirements will be proven: existing ones befor
 
 Follow [TEMPLATE.md](TEMPLATE.md). Rules:
 
+- **Actors:** list each with its goal. External systems (APIs, providers) are not actors; name them under Assumptions or as dependencies in the FRs that use them.
+- **User stories:** the core use case is the P1 story; variants that reuse it are P2/P3 and say what they reuse.
+- **Extension pass:** walk each step of the core story's main scenario and ask "what can go wrong here, or branch?" Each answer becomes an FR, an error-path scenario on an existing FR, an NFR candidate (noted under Assumptions for `/architecture`), or an Edge Case.
 - **Requirements:** one SHALL per requirement, with ID `FR-###`. IDs are stable: new requirements take the next free number, removed ones are deleted (git keeps the history), and nothing is renumbered.
 - **Scenarios:** at least one `GIVEN / WHEN / THEN` per FR, with concrete values. Cover the error and edge paths, not just the happy path.
-- **Success criteria:** `SC-###`, measurable and technology-agnostic.
+- **Success criteria:** `SC-###`, measurable and technology-agnostic, in three kinds: one **north star** for the core story, **supporting** metrics, and **guardrails** that must never get worse. Prefer what users do (keep, undo, retry) over what they say. For ML or agent behavior, say how each is measured offline (a dev set, plus a held-out set used only as a gate) and online.
 - **Assumptions:** when information is missing, pick an informed default and record it here.
 - **Open questions:** only when the answer would materially change scope, security or UX, add `[NEEDS CLARIFICATION: <question>]`. At most 3 in the file, in priority order: scope > security > UX > technical.
-- **Out of Scope (Deferred):** everything discussed and pushed to a later version.
+- **Out of Scope (Deferred):** everything discussed and pushed to a later version, each with its reason (reuses the core, a different product, adds no value without X).
 - **Implementation:** modules, schemas, APIs and libraries go in `design.md`. Test seams are the one exception.
 - Delete template sections that don't apply instead of writing "N/A".
 
@@ -49,6 +53,9 @@ Follow [TEMPLATE.md](TEMPLATE.md). Rules:
 Check the draft against this list and fix every failure. Repeat up to 3 times, then report anything still failing.
 
 - [ ] Every FR has at least one scenario, and every scenario belongs to an FR.
+- [ ] Every FR traces to a step or an extension of a story's main scenario.
+- [ ] There is at least one write path and one read path.
+- [ ] Cut test: for each P2/P3 story, "without it, is it still the product?" If yes, it could be deferred; say so at the gate.
 - [ ] Every FR can be proven at an agreed seam.
 - [ ] Every success criterion has a number or a yes/no observable.
 - [ ] Only glossary terms and plain language. Search the scenarios for every word in the glossary's _Avoid_ lists; none may appear.

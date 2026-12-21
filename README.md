@@ -74,7 +74,7 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 
 **Clarify**
 - **`grilling`** *(mattpocock)*: interviews you in rounds of questions, each with a recommended answer, and looks up facts itself.
-- **`grill-with-docs`** *(mattpocock)*: grilling plus `domain-modeling`. Keeps `.gstack/GLOSSARY.md` and ADRs up to date as you talk.
+- **`grill-with-docs`** *(mattpocock, plus a gstack requirements tree)*: grilling plus `domain-modeling`. Keeps `.gstack/GLOSSARY.md` and ADRs up to date as you talk. For a new product or feature it walks actors → use cases → extensions and cuts → success metrics → scale → NFRs → entities, and ends with a playback that `/spec`, `/architecture` and `/design` pick up.
 - **`domain-modeling`** *(mattpocock)*: strategic DDD, meaning a shared domain language and bounded contexts. Writes an ADR only when a decision is hard to reverse.
 - **`idea-refine`** *(addyosmani)*: diverge then converge on a raw idea, producing a one-pager with a "Not Doing" list in `.gstack/ideas/`.
 

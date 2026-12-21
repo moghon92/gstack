@@ -32,6 +32,11 @@ C4Container
 |---|---|---|---|---|
 | `api` | <what it does> | <runtime, AWS service> | <tables, buckets> | `db` (sync), `q` (async) |
 
+## Scale
+| Number | Value (rounded) | So what |
+|---|---|---|
+| Peak reads/s | ~1K | <design consequence> |
+
 ## Non-Functional Requirements
 | ID | Pillar | Requirement | Checked by |
 |---|---|---|---|
@@ -39,6 +44,8 @@ C4Container
 | NFR-002 | Performance | The system SHALL <action> in under <n> ms at p95 at <n> requests/s. | `<load test command>` |
 | NFR-003 | Security | The system SHALL encrypt all stored customer data at rest with KMS. | `<cfn-guard / CDK assertion test>` |
 | NFR-004 | Cost | The system SHALL cost under $<n> per month at the expected load. | AWS Budget alarm `<name>` |
+
+Not applicable: <classic NFR> because <reason>.
 
 ## How Each NFR Is Met
 | NFR | Pattern | Carried by |

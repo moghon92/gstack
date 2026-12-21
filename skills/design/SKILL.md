@@ -23,6 +23,18 @@ Skip `/design` when the change fits inside existing modules and adds no new cont
 
 Write this section only when the spec has a rule that spans several entities, or a lifecycle with transitions. Otherwise delete it.
 
+- **Sort the nouns** from the spec's scenarios (and the interview's playback) first:
+
+  | Kind | Test | Becomes |
+  |---|---|---|
+  | Actor or external | Outside the system; we don't own its state | a caller, or an adapter behind a seam |
+  | Entity | We store, track or manage its state | an entity or aggregate below |
+  | Config entity | A static definition loaded at start | a value object or config model |
+  | Attribute | A field on an entity | a field |
+  | Derived view | Computed from stored data | a function or query, never stored |
+
+  Split a **definition** from its **invocation** (Tool vs ToolCall, Rule vs Evaluation).
+- **Source of truth:** name the one place each fact is stored; everything else is a view of it. Consider an **append-only log** of events as the source of truth when it would deliver several NFRs at once (durability, audit, resume, replay).
 - **Value objects:** immutable, compared by value, valid on construction (e.g. `Money`).
 - **Entities:** identity plus a lifecycle. State changes only through named methods that guard the transition.
 - **Aggregates:** the cluster that must stay consistent together. List each **invariant** with the FR it comes from (`INV-1 balance never below zero (FR-004)`). Every invariant has exactly one owner; no second module re-checks it.
