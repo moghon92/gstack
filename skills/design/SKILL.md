@@ -13,7 +13,7 @@ Skip `/design` when the change fits inside existing modules and adds no new cont
 ## 1. Load
 
 - Read `.gstack/specs/<capability>/spec.md`. If its status isn't `approved`, stop and point the user to `/spec`.
-- Read `.gstack/GLOSSARY.md`, the ADRs in `.gstack/adr/` for this area, and `.gstack/CONSTRAINTS.md` if it exists.
+- Read `.gstack/GLOSSARY.md`, the ADRs in `.gstack/adr/` for this area, `.gstack/CONSTRAINTS.md` if it exists, and `.gstack/architecture/architecture.md` if it exists. Modules live inside one container from its container diagram; contracts between containers follow that diagram, and the NFRs set limits the design must meet. If the change needs a new container or breaks an NFR, stop and point the user to `/architecture`.
 - Read enough code to name the modules this change touches and the patterns they already follow. Follow existing patterns unless the design says why not.
 - If a term you need isn't in the glossary, or is ambiguous, stop and resolve it with `domain-modeling`. Strategic design (language and bounded contexts) belongs there; this skill only uses it.
 
@@ -23,6 +23,18 @@ Skip `/design` when the change fits inside existing modules and adds no new cont
 
 Write this section only when the spec has a rule that spans several entities, or a lifecycle with transitions. Otherwise delete it.
 
+- **Sort the nouns** from the spec's scenarios (and the interview's playback) first:
+
+  | Kind | Test | Becomes |
+  |---|---|---|
+  | Actor or external | Outside the system; we don't own its state | a caller, or an adapter behind a seam |
+  | Entity | We store, track or manage its state | an entity or aggregate below |
+  | Config entity | A static definition loaded at start | a value object or config model |
+  | Attribute | A field on an entity | a field |
+  | Derived view | Computed from stored data | a function or query, never stored |
+
+  Split a **definition** from its **invocation** (Tool vs ToolCall, Rule vs Evaluation).
+- **Source of truth:** name the one place each fact is stored; everything else is a view of it. Consider an **append-only log** of events as the source of truth when it would deliver several NFRs at once (durability, audit, resume, replay).
 - **Value objects:** immutable, compared by value, valid on construction (e.g. `Money`).
 - **Entities:** identity plus a lifecycle. State changes only through named methods that guard the transition.
 - **Aggregates:** the cluster that must stay consistent together. List each **invariant** with the FR it comes from (`INV-1 balance never below zero (FR-004)`). Every invariant has exactly one owner; no second module re-checks it.
@@ -35,7 +47,7 @@ Write this section only when the spec has a rule that spans several entities, or
 
 Use the vocabulary in `codebase-design` exactly: module, interface, depth, seam, adapter. For each new or changed module, give its interface in a few lines and what it hides. Prefer deep modules (small interface, a lot behind it).
 
-The test seams were agreed in the spec. Place each one here as a concrete interface. Name the adapters each seam needs: the real one, and the fake the tests use. Time, randomness, the network, storage and logging are always behind a seam.
+The test seams were agreed in the spec. Place each one here as a concrete interface. Name the adapters each seam needs: the real one, and the fake the tests use (or "none" when nothing behind the seam involves time, I/O or randomness). Time, randomness, the network, storage and logging are always behind a seam.
 
 ## 4. Interfaces and contracts
 
@@ -54,17 +66,17 @@ For each interface a caller outside the module uses:
 
 ## 6. Guardrail pass
 
-Check the draft against the design section of the `ai-guardrails` skill, and against the `python` skill when the project is Python. Fix every failure.
+Check the draft against the design section of the `ai-guardrails` skill, and against the `python` skill when the project is Python. Fix every failure, or record a deliberate deviation in the `## Guardrail pass` section with why. An existing project pattern (step 1) beats the `python` skill's defaults; record it there as a deviation. When two checks pull against each other, pick one and say why.
 
 ## 7. Decisions worth keeping
 
-List each decision that is hard to reverse, surprising without context, and the result of a real trade-off. Offer to record each one as an ADR through `domain-modeling`. Decisions that fail any of the three tests stay in `design.md`, which is deleted after merge.
+List each decision that is hard to reverse, surprising without context, and the result of a real trade-off. Offer each one as an ADR at the approval gate (step 8), written with `domain-modeling` and committed with the design. Decisions that fail any of the three tests stay in `design.md`, which is deleted after merge.
 
 ## 8. Approval gate
 
-Follow [TEMPLATE.md](TEMPLATE.md) and delete sections that don't apply. Set `Status: draft`. Show the user the module and seam list, the invariants, the winning alternative, and the complexity table. End your turn.
+Follow [TEMPLATE.md](TEMPLATE.md) and delete sections that don't apply. Set `Status: draft`. Show the user the module and seam list, the invariants, the winning alternative, the complexity table, any guardrail deviations, and the ADR offers. End your turn.
 
-Approval is an explicit "approved" or "yes" to this design. Then set `Status: approved`, commit as `docs: design <name>`, and point the user to `/plan`.
+Approval is an explicit "approved" or "yes" to this design. Then set `Status: approved`, commit the design and any accepted ADRs as `docs: design <name>`, and point the user to `/plan`.
 
 If designing shows the spec is wrong or incomplete, stop and say which FR. Fix it with `/spec` first. Never quietly design around it.
 

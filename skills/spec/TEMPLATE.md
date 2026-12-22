@@ -12,13 +12,17 @@ The problem, from the user's perspective.
 ## Solution
 The solution, from the user's perspective. No modules, schemas or libraries.
 
+## Actors
+- <Actor>: <goal>. (External systems are not actors.)
+
 ## User Stories
-### US1: <title> (P1)
+### US1: <title> (P1, core)
 As a <actor>, I want <capability>, so that <benefit>.
 - Why P1: <why this priority>
 - Independent test: <how this story can be demonstrated on its own>
 
-### US2: <title> (P2)
+### US2: <title> (P2, variant of US1)
+Reuses US1 with <difference>.
 …
 
 ## Requirements
@@ -42,7 +46,9 @@ Stories: US1
 - <boundary, empty, concurrent, failure-of-dependency cases and which FR handles each>
 
 ## Success Criteria
-- SC-001: <measurable, technology-agnostic outcome, e.g. "a user completes checkout in under 3 steps">
+- SC-001 (north star): <one measurable outcome for the core story, e.g. "90% of checkouts complete in under 3 steps">
+- SC-002 (supporting): <quality, efficiency or responsiveness>
+- SC-003 (guardrail): <must never get worse, e.g. "duplicate charges stay at 0">
 
 ## Test Seams
 - <seam>: catches <…>; misses <…>
@@ -51,7 +57,7 @@ Stories: US1
 - <informed default taken where information was missing>
 
 ## Out of Scope (Deferred)
-- <idea discussed and pushed to a later version>
+- <idea discussed and pushed to a later version>: <reason>
 
 ## Open Questions
 - [NEEDS CLARIFICATION: <question that would change scope, security or UX>]

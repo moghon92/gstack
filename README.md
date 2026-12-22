@@ -24,13 +24,14 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 |---|---|---|
 | 1 | `/grill-with-docs` | The agent interviews you in rounds until the feature is fully understood, and records domain terms and decisions as it goes. |
 | 2 | `/spec` | Writes the living spec: requirements (`FR-###`) with GIVEN/WHEN/THEN scenarios. Stops for your approval. |
-| 3 | `/design` | Domain model, modules, contracts and alternatives. Skip it for changes that don't need new structure. |
-| 4 | `/plan` | Breaks the spec into small, ordered tasks, each traced to the requirements it proves. Stops for your approval. |
-| 5 | `/implement` | Builds the tasks one at a time, test-first, one commit per task. Pauses at checkpoints. |
-| 6 | `/verify` | Runs every check and proves each scenario has a passing test. Gaps become new tasks: repeat 5 ↔ 6 until it reports **Converged**. |
-| 7 | `/review` | Three fresh reviewers check standards, tests and blast radius. They report findings and fix nothing. |
-| 8 | `/pr-walkthrough` | Builds an interactive local walkthrough of the PR for reviewers. |
-| 9 | `/pr` | Writes the PR body: a short visual summary, evidence, and how risky the merge is. You push. |
+| 3 | `/architecture` | For a new system or a change across services: C4 context and container diagrams, measurable NFRs per AWS Well-Architected pillar, how each is met, and the AWS deployment view. Skip it for changes inside one service. |
+| 4 | `/design` | Domain model, modules, contracts and alternatives. Skip it for changes that don't need new structure. |
+| 5 | `/plan` | Breaks the spec into small, ordered tasks, each traced to the requirements it proves. Stops for your approval. |
+| 6 | `/implement` | Builds the tasks one at a time, test-first, one commit per task. Pauses at checkpoints. |
+| 7 | `/verify` | Runs every check and proves each scenario has a passing test. Gaps become new tasks: repeat 6 ↔ 7 until it reports **Converged**. |
+| 8 | `/review` | Three fresh reviewers check standards, tests and blast radius. They report findings and fix nothing. |
+| 9 | `/pr-walkthrough` | Builds an interactive local walkthrough of the PR for reviewers. |
+| 10 | `/pr` | Writes the PR body: a short visual summary, evidence, and how risky the merge is. You push. |
 
 ### Fixing a bug
 
@@ -64,6 +65,7 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 - **`plan`**: turns an approved spec into `.gstack/changes/<name>/tasks.md`, as tracer-bullet tasks with verify commands, plus a coverage check (no FR without a task, no task without an FR).
 - **`implement`**: per task, red → green → commit. Logs anything not in the spec under Assumptions for you to veto, and never quietly cuts scope.
 - **`verify`**: evidence-based check of the branch against its spec. Each scenario gets a status of covered, partial, missing or contradicts, with `file:line`.
+- **`architecture`**: the living system architecture at `.gstack/architecture/architecture.md`: C4 levels 1–2 in Mermaid, `NFR-###` per Well-Architected pillar with how each is checked and met, the AWS deployment view and operability, plus a pillar-by-pillar pass. Uses AWS's `aws-architecture-diagram` and `aws-well-architected-review` skills when you have them installed.
 - **`design`**: `.gstack/changes/<name>/design.md`: domain model (invariants tied to FRs, states, policies), modules and seams, contracts, at least 2 alternatives, and a complexity table. Skip it when nothing new needs structure.
 - **`review`**: three fresh subagents (standards, tests with mutation checks, blast radius with a proven safety fact) report side by side. Checks change size first. Findings only.
 - **`explain`**: how some code works (mental model, flow, ownership) and why it is that way (from commits, PRs and ADRs, with inferences marked).
@@ -72,7 +74,7 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 
 **Clarify**
 - **`grilling`** *(mattpocock)*: interviews you in rounds of questions, each with a recommended answer, and looks up facts itself.
-- **`grill-with-docs`** *(mattpocock)*: grilling plus `domain-modeling`. Keeps `.gstack/GLOSSARY.md` and ADRs up to date as you talk.
+- **`grill-with-docs`** *(mattpocock, plus a gstack requirements tree)*: grilling plus `domain-modeling`. Keeps `.gstack/GLOSSARY.md` and ADRs up to date as you talk. For a new product or feature it walks actors → use cases → extensions and cuts → success metrics → scale → NFRs → entities, and ends with a playback that `/spec`, `/architecture` and `/design` pick up.
 - **`domain-modeling`** *(mattpocock)*: strategic DDD, meaning a shared domain language and bounded contexts. Writes an ADR only when a decision is hard to reverse.
 - **`idea-refine`** *(addyosmani)*: diverge then converge on a raw idea, producing a one-pager with a "Not Doing" list in `.gstack/ideas/`.
 
@@ -111,11 +113,11 @@ gstack skills write to `.gstack/` in your project:
 
 ```
 .gstack/
-  specs/<capability>/spec.md     changes/<name>/{design,tasks}.md
+  specs/<capability>/spec.md     changes/<name>/{design,tasks}.md     architecture/architecture.md
   CONSTRAINTS.md  GLOSSARY.md  CODING_STANDARDS.md  adr/  ideas/  pr-walkthrough/
 .claude/skills/verify-<app>/     # generated by create-verification-skill
 ```
 
 ## Credits
 
-Most skills are copied from mattpocock/skills, addyosmani/agent-skills, cursor/plugins (pstack, cursor-team-kit) and warpdotdev/common-skills, with path edits only. `design`, `review`, `explain` and `ai-guardrails` adapt ideas from the same repos, and the `python` skill and guardrails draw on [ArjanCodes' Software Design Mastery examples](https://gitlab.com/moonlight-echo/tropical-dice) (MIT). Licenses are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+Most skills are copied from mattpocock/skills, addyosmani/agent-skills, cursor/plugins (pstack, cursor-team-kit) and warpdotdev/common-skills, with path edits only. `design`, `review`, `explain` and `ai-guardrails` adapt ideas from the same repos, and the `python` skill and guardrails draw on [ArjanCodes' Software Design Mastery examples](https://gitlab.com/moonlight-echo/tropical-dice) (MIT), and `architecture` reuses ideas from AWS's [AI-DLC workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0). Licenses are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
