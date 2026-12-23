@@ -82,6 +82,8 @@ SOLID restates goals this skill already has; use these terms and the mapping, no
 - **Interface segregation:** a small interface, with the `Protocol` naming only what its caller needs.
 - **Dependency inversion:** the caller owns the interface; adapters depend on it.
 
+The **Law of Demeter** is depth seen from the caller: a chain that reaches through one object into another means internals leak past the interface, which couples the caller to them. Deepen the owning module so the caller asks it directly.
+
 A named pattern (Gang of Four or otherwise) is a design choice recorded in `design.md` with the forces that justify it. The ones that usually earn their place: **Adapter** at a seam; **Strategy**, often just a function passed in; **Command**, a value object that describes an action; **Facade**, which is a deep module's interface. The ones that usually don't: **Singleton** (a hidden global), deep **Template Method** hierarchies (inheritance by reflex) and an **Abstract Factory** with one product (a hypothetical seam).
 
 ## Designing for testability
