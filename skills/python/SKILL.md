@@ -60,7 +60,7 @@ src/<pkg>/agent/
 └── model.py           # public Protocol that outside adapters implement
 ```
 
-- `__init__.py` re-exports the public names and lists them in `__all__`. Keep the list short; a long `__all__` is a shallow module.
+- `__init__.py` imports, and lists in `__all__`, only what callers outside the package need: the entry points, the types they pass in and get back, the errors they are expected to catch, and the Protocols outside adapters implement. Everything else stays in its `_` file and is never imported into `__init__.py`. A long `__all__` is a shallow module.
 - Its docstring states what types can't: invariants, error modes, ordering rules.
 - Implementation files start with `_`. Pyright strict reports imports of `_` names from outside the package (`reportPrivateUsage`), so the boundary is checked.
 - Callers import from the package (`from pkg.agent import run_agent`), never from its `_` files.
