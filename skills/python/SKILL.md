@@ -44,7 +44,7 @@ addopts = "-q --strict-markers"
 
 `C90` and `PLR09` put the complexity limits in the linter, so they hold on every edit without anyone remembering them. Raising a limit is a change to the quality bar (`constraint-driven-development`), not a per-function `# noqa`.
 
-The checks `/verify` runs: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`.
+The checks `/verify` runs: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`, and `uv run lint-imports` once the project has an import-linter contract.
 
 Layout by responsibility, not by technical type: `src/<pkg>/<area>/` with the domain, its ports and its adapters together. `tests/` mirrors `src/<pkg>/`. Functions first; use a class only when there is shared state or context.
 
@@ -55,16 +55,16 @@ A package's interface is its `__init__.py`: a reader opens that one file to lear
 ```
 src/<pkg>/agent/
 ├── __init__.py        # the interface: re-exports, __all__, contract docstring
-├── _loop.py           # implementation: leading _ marks it private
-├── _policy.py
+├── loop.py            # implementation, reached only through __init__.py
+├── policy.py
 └── model.py           # public Protocol that outside adapters implement
 ```
 
-- `__init__.py` imports, and lists in `__all__`, only what callers outside the package need: the entry points, the types they pass in and get back, the errors they are expected to catch, and the Protocols outside adapters implement. Everything else stays in its `_` file and is never imported into `__init__.py`. A long `__all__` is a shallow module.
+- `__init__.py` imports, and lists in `__all__`, only what callers outside the package need: the entry points, the types they pass in and get back, the errors they are expected to catch, and the Protocols outside adapters implement. Everything else stays in its own file and is never imported into `__init__.py`. A long `__all__` is a shallow module.
 - Its docstring states what types can't: invariants, error modes, ordering rules.
-- Implementation files start with `_`. Pyright strict reports imports of `_` names from outside the package (`reportPrivateUsage`), so the boundary is checked.
-- Callers import from the package (`from pkg.agent import run_agent`), never from its `_` files.
-- For a CI-enforced boundary, add `import-linter` with a contract that other packages import only `pkg.agent` and its public files.
+- Filenames are plain (`loop.py`, not `_loop.py`). The boundary is enforced by a tool, not a naming convention.
+- Callers import from the package (`from pkg.agent import run_agent`), never from its implementation files.
+- Enforce it with `import-linter` (add it to the `dev` group): a contract that code outside `pkg.agent` imports only `pkg.agent` and the public files that hold its outside adapters' Protocols. Check the contract syntax against import-linter's docs for your version, and run `uv run lint-imports` with the other checks.
 
 ## Domain models: strict Pydantic
 
