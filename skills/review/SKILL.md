@@ -22,7 +22,7 @@ Before spawning reviewers, measure the change:
 Count changed code and test lines only, not `.gstack/` documents.
 
 - ~100 changed lines is good, ~300 is acceptable for one logical change, ~1000 is too big. Also flag any file the change pushes past ~1000 total lines.
-- A change that mixes refactoring with new behavior is two changes. Exception: an extraction inside a task that `design.md` asks for (for example, moving a rule to its one owner) is part of that task.
+- A change that mixes refactoring with new behavior is two changes. Exceptions: an extraction inside a task that `design.md` asks for (for example, moving a rule to its one owner), and refactoring the code the task itself wrote (`tdd`'s refactor-on-green), are part of that task.
 
 If the change is too big or mixed, report it first, with a split from this table, and ask whether to review it as is:
 

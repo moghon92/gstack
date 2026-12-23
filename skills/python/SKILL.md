@@ -22,7 +22,16 @@ dev = ["pytest", "ruff", "pyright"]   # add "hypothesis" for property tests on i
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "C90", "PLR09"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+max-statements = 50
+max-returns = 6
 
 [tool.pyright]
 typeCheckingMode = "strict"
@@ -32,6 +41,8 @@ pythonVersion = "3.12"
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
 ```
+
+`C90` and `PLR09` put the complexity limits in the linter, so they hold on every edit without anyone remembering them. Raising a limit is a change to the quality bar (`constraint-driven-development`), not a per-function `# noqa`.
 
 The checks `/verify` runs: `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`.
 

@@ -113,6 +113,7 @@ Last reviewed: <YYYY-MM-DD> by @<owner>
 |-----------|------|-----------|---------|
 | Types | Zero type errors | `tsc --noEmit` | every edit |
 | Lint | Zero errors from our config | `biome check` | every edit |
+| Complexity | Per function: cyclomatic ≤ 10, ≤ 5 args, ≤ 12 branches, ≤ 50 statements | `ruff check` (`C90`, `PLR09`) / `eslint .` (`complexity`, `max-params`, `max-statements`) | every edit |
 | Secrets | No secrets in source | `gitleaks dir . --redact` | every edit |
 | Coverage | Changed lines ≥ 80% covered | `vitest run --coverage` + git diff | task end, CI |
 | Security: code | Nothing at high or above | `npm run check:security` | CI |
@@ -148,6 +149,7 @@ Picking a dimension means installing something. Don't leave the user with a numb
 | Types (TS) | tsc | already there | `tsc --noEmit` | any error |
 | Types (Python) | mypy | `pip install mypy` | `mypy .` | any error |
 | Lint | your existing config | already there | `eslint .` / `biome check` / `ruff check` | any error |
+| Complexity | ruff (`C90`, `PLR09`) / ESLint core rules | already there | `ruff check` / `eslint .` | any function over the limit |
 | Coverage (JS) | your test runner | Vitest: `npm i -D @vitest/coverage-v8`; Jest: already there | `vitest run --coverage` (or `jest --coverage`) | coverage of changed lines |
 | Coverage (Python) | pytest-cov | `pip install pytest-cov` | `pytest --cov --cov-report=lcov` | same |
 | Security: code | Semgrep | `pipx install semgrep` | `npm run check:security` (below) | high or critical, including legacy `ERROR` |

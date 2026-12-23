@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, weigh SOLID or a design pattern, or when another skill needs the deep-module vocabulary.
 ---
 
 # Codebase Design
@@ -63,6 +63,26 @@ When designing an interface, ask:
 - **The deletion test.** Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep.
 - **The interface is the test surface.** Callers and tests cross the same seam. If you want to test *past* the interface, the module is probably the wrong shape.
 - **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
+
+## Symptoms of complexity
+
+From Ousterhout's *A Philosophy of Software Design*. A design is good when these are absent; depth and locality are how you remove them.
+
+- **Change amplification:** one change in what the system does forces edits in many places. The cure is locality: put the decision behind one module's interface.
+- **Cognitive load:** how much a caller or maintainer must hold in mind to make a change safely. The cure is a small interface: fewer methods, fewer parameters, fewer ordering rules.
+- **Unknown unknowns:** what you must know to change something correctly is written nowhere obvious. The cure is an interface that states its invariants and error modes, and names that match the glossary.
+
+## SOLID and patterns, in this vocabulary
+
+SOLID restates goals this skill already has; use these terms and the mapping, not a separate checklist.
+
+- **Single responsibility:** one reason to change, which is locality. At function level, one job (see `tdd`'s refactor-on-green).
+- **Open/closed:** new behavior arrives as a new adapter at an existing seam, not as edits to every caller.
+- **Liskov substitution:** every adapter honors the whole interface, its invariants and error modes included, not just the type signature.
+- **Interface segregation:** a small interface, with the `Protocol` naming only what its caller needs.
+- **Dependency inversion:** the caller owns the interface; adapters depend on it.
+
+A named pattern (Gang of Four or otherwise) is a design choice recorded in `design.md` with the forces that justify it. The ones that usually earn their place: **Adapter** at a seam; **Strategy**, often just a function passed in; **Command**, a value object that describes an action; **Facade**, which is a deep module's interface. The ones that usually don't: **Singleton** (a hidden global), deep **Template Method** hierarchies (inheritance by reflex) and an **Abstract Factory** with one product (a hypothetical seam).
 
 ## Designing for testability
 
