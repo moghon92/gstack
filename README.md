@@ -50,6 +50,7 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 | `/grilling` | To stress-test any plan or decision, without writing docs. |
 | `/idea-refine` | Before step 1, when the idea itself is still fuzzy. |
 | `/explain <target> [how\|why]` | To understand how some code works and why it's built that way. |
+| `/audit` | On an existing codebase, to get ranked, numbered improvement opportunities. The ones you pick become tasks for `/plan`. |
 | `/constraint-driven-development` | Once per project, to set the quality bar (`CONSTRAINTS.md`) that `/verify` enforces. |
 | `/create-verification-skill` | Once per project, to generate `verify-<app>`, which drives your real app as evidence for `/verify`. |
 | `/maintain-verification-skill` | Every so often, to keep `verify-<app>` in step with the app. |
@@ -63,14 +64,15 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 **gstack-written**
 - **`spec`**: the living spec for one capability, at `.gstack/specs/<capability>/spec.md`. Requirements, scenarios, success criteria and test seams. Never implementation.
 - **`plan`**: turns an approved spec into `.gstack/changes/<name>/tasks.md`, as tracer-bullet tasks with verify commands, plus a coverage check (no FR without a task, no task without an FR).
-- **`implement`**: per task, red → green → commit. Logs anything not in the spec under Assumptions for you to veto, and never quietly cuts scope.
+- **`implement`**: per task, red → green → refactor → commit. Before green it climbs a reuse ladder (existing helper, stdlib, installed dependency, then new code). The refactor step leaves every touched function with one job and a name that states it. Logs anything not in the spec under Assumptions for you to veto, and never quietly cuts scope.
 - **`verify`**: evidence-based check of the branch against its spec. Each scenario gets a status of covered, partial, missing or contradicts, with `file:line`.
 - **`architecture`**: the living system architecture at `.gstack/architecture/architecture.md`: C4 levels 1–2 in Mermaid, `NFR-###` per Well-Architected pillar with how each is checked and met, the AWS deployment view and operability, plus a pillar-by-pillar pass. Uses AWS's `aws-architecture-diagram` and `aws-well-architected-review` skills when you have them installed.
 - **`design`**: `.gstack/changes/<name>/design.md`: domain model (invariants tied to FRs, states, policies), modules and seams, contracts, at least 2 alternatives, and a complexity table. Skip it when nothing new needs structure.
+- **`audit`**: a findings-only audit of an existing codebase. It maps the repo and its assumed load first, then checks bug, risk, scale, missing tests, design, speed and lean in that order. It keeps only findings with a concrete case, and reports at most 20 as numbered Must / Should / Nice-to-have. Ideas adapted from ponytail's `ponytail-audit`.
 - **`review`**: three fresh subagents (standards, tests with mutation checks, blast radius with a proven safety fact) report side by side. Checks change size first. Findings only.
 - **`explain`**: how some code works (mental model, flow, ownership) and why it is that way (from commits, PRs and ADRs, with inferences marked).
-- **`ai-guardrails`** (the agent uses it automatically): a checklist of failure modes common in AI-written code, such as silently fixing bad input, one rule with two owners, broad excepts and hidden globals. Used by `design` and `review`.
-- **`python`** (the agent uses it automatically): uv, ruff, pyright strict and pytest in `pyproject.toml`; strict Pydantic models; a `DomainError` hierarchy; `Protocol` seams with a `Clock`.
+- **`ai-guardrails`** (the agent uses it automatically): a checklist of failure modes common in AI-written code, such as silently fixing bad input, one rule with two owners, broad excepts, hidden globals, functions doing several jobs and names that hide the job. Used by `design`, `review`, `audit` and `tdd`'s refactor step.
+- **`python`** (the agent uses it automatically): uv, ruff, pyright strict and pytest in `pyproject.toml`; complexity limits in ruff (`C90`, `PLR09`); module interfaces in `__init__.py` with an `__all__` scoped to outside callers; strict Pydantic models; a `DomainError` hierarchy; `Protocol` seams that sit with their caller, with a `Clock`.
 
 **Clarify**
 - **`grilling`** *(mattpocock)*: interviews you in rounds of questions, each with a recommended answer, and looks up facts itself.
@@ -79,8 +81,8 @@ Installed as a plugin, the commands appear namespaced, e.g. `/gstack:spec`. This
 - **`idea-refine`** *(addyosmani)*: diverge then converge on a raw idea, producing a one-pager with a "Not Doing" list in `.gstack/ideas/`.
 
 **Build** (the agent uses these automatically)
-- **`tdd`** *(mattpocock)*: red-green at agreed seams, with named anti-patterns (implementation-coupled tests, mock drift, horizontal slicing).
-- **`codebase-design`** *(mattpocock)*: a vocabulary for deep modules: module, interface, seam, adapter, depth.
+- **`tdd`** *(mattpocock, plus a gstack refactor step)*: red → green → refactor at agreed seams, with named anti-patterns (implementation-coupled tests, mock drift, horizontal slicing). Refactor-on-green: one job per function, split by job and never by line count, with names a reader understands without opening the body.
+- **`codebase-design`** *(mattpocock, plus gstack additions)*: a vocabulary for deep modules (module, interface, seam, adapter, depth), Ousterhout's symptoms of complexity, and SOLID and Gang of Four patterns mapped onto that vocabulary.
 - **`source-driven-development`** *(addyosmani)*: checks framework and SDK usage against the official docs for your exact version, and cites them.
 - **`code-simplification`** *(addyosmani)*: makes code clearer without changing behavior. Existing tests must still pass unchanged.
 - **`deprecation-and-migration`** *(addyosmani)*: removes old code safely using strangler and expand-contract patterns.
@@ -120,4 +122,4 @@ gstack skills write to `.gstack/` in your project:
 
 ## Credits
 
-Most skills are copied from mattpocock/skills, addyosmani/agent-skills, cursor/plugins (pstack, cursor-team-kit) and warpdotdev/common-skills, with path edits only. `design`, `review`, `explain` and `ai-guardrails` adapt ideas from the same repos, and the `python` skill and guardrails draw on [ArjanCodes' Software Design Mastery examples](https://gitlab.com/moonlight-echo/tropical-dice) (MIT), and `architecture` reuses ideas from AWS's [AI-DLC workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0). Licenses are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+Most skills are copied from mattpocock/skills, addyosmani/agent-skills, cursor/plugins (pstack, cursor-team-kit) and warpdotdev/common-skills, with path edits only. `design`, `review`, `explain` and `ai-guardrails` adapt ideas from the same repos, and the `python` skill and guardrails draw on [ArjanCodes' Software Design Mastery examples](https://gitlab.com/moonlight-echo/tropical-dice) (MIT), `architecture` reuses ideas from AWS's [AI-DLC workflows](https://github.com/awslabs/aidlc-workflows) (MIT-0), and `audit` and `implement`'s reuse ladder adapt ideas from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT). Licenses are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
