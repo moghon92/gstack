@@ -23,6 +23,7 @@ These are judgement calls, not lint rules: skip anything a tool already enforces
 - **Speculative seams:** an interface, plugin hook or parameter added for a need the spec doesn't have. *Who is the second adapter today?*
 - **Inheritance by reflex:** base classes or mixins where composition or a function would do. *Does the subclass use most of what it inherits?*
 - **Contract churn:** renaming or retyping a public field, error text or ordering that callers can already observe. *Who depends on this today?*
+- **Change amplification:** one new requirement edits several modules, or one rule or constant has to change in many places. *If this requirement changes again, how many files change?*
 
 ## Code (used by `review`)
 
@@ -30,6 +31,8 @@ These are judgement calls, not lint rules: skip anything a tool already enforces
 - **Lost cause:** an adapter re-raises a new error without chaining the original. *Can I still see what really failed?*
 - **Error by sentinel:** `None`, `-1`, `""` or `False` returned to mean "failed" in code that otherwise raises. *Is absence expected here, or is it an error?*
 - **Copied rule:** a business rule pasted into a second code path instead of called. *If the rule changes, how many places change?*
+- **Several jobs in one function:** a function that parses, decides and writes; an "and" in its name; blocks each introduced by a comment; steps at different levels of abstraction side by side. *Can I name its one job without "and"?* Split by job, never by line count; a function that only sequences others is one job.
+- **Name that hides the job:** a function named `handle`, `process`, `run`, `do_*`, `*_helper` or `*_util`, or one whose name says less (or other) than its body does. *Could a reader say what it returns or changes from the name alone?* Rename to a verb and its object in glossary terms.
 - **Bolted-on branch:** one more `if` added to an unrelated flow for a new case. *Is this a missing type or dispatcher?*
 - **Primitive stand-in:** a string or number standing for a domain concept with rules (money, IDs, email). *What stops two different IDs being swapped?*
 - **Weak types:** `Any`, casts, `# type: ignore`, or optional types used to silence the checker. *What invariant is the cast papering over?*
