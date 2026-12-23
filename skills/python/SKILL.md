@@ -48,6 +48,24 @@ The checks `/verify` runs: `uv run pytest`, `uv run ruff check`, `uv run ruff fo
 
 Layout by responsibility, not by technical type: `src/<pkg>/<area>/` with the domain, its ports and its adapters together. `tests/` mirrors `src/<pkg>/`. Functions first; use a class only when there is shared state or context.
 
+## Module interfaces
+
+A package's interface is its `__init__.py`: a reader opens that one file to learn how to use the package.
+
+```
+src/<pkg>/agent/
+├── __init__.py        # the interface: re-exports, __all__, contract docstring
+├── _loop.py           # implementation: leading _ marks it private
+├── _policy.py
+└── model.py           # public Protocol that outside adapters implement
+```
+
+- `__init__.py` re-exports the public names and lists them in `__all__`. Keep the list short; a long `__all__` is a shallow module.
+- Its docstring states what types can't: invariants, error modes, ordering rules.
+- Implementation files start with `_`. Pyright strict reports imports of `_` names from outside the package (`reportPrivateUsage`), so the boundary is checked.
+- Callers import from the package (`from pkg.agent import run_agent`), never from its `_` files.
+- For a CI-enforced boundary, add `import-linter` with a contract that other packages import only `pkg.agent` and its public files.
+
 ## Domain models: strict Pydantic
 
 `strict=True` turns off coercion, so `"10"` is rejected instead of silently becoming `10`. Invalid data is rejected, never corrected.
@@ -137,7 +155,8 @@ class InvalidAmount(DomainError):
 
 ## Seams
 
-- Write a `Protocol` on the caller's side, naming only what the caller needs.
+- Write a `Protocol` on the caller's side, naming only what the caller needs. It lives in the caller's package, beside the code that calls it, and is exported from that package's `__init__.py` when adapters live elsewhere. Each Protocol sits with its caller; a project-wide `interfaces.py` separates them from the code that gives them meaning.
+- A module with one implementation and nothing to swap in tests has no Protocol or ABC: its exported functions are its interface.
 - Time, randomness, IDs, storage, network and logging are always behind a seam. A `Clock` is the usual first one:
 
 ```python
