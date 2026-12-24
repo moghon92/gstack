@@ -32,6 +32,35 @@ C4Container
 |---|---|---|---|---|
 | `api` | <what it does> | <runtime, AWS service> | <tables, buckets> | `db` (sync), `q` (async) |
 
+## Codebase map: `<container>` (C4 level 3)
+```mermaid
+C4Component
+  title <container>: modules
+  Container_Boundary(c, "<container>") {
+    Component(cli, "cli", "Python package", "<responsibility>")
+    Component(core, "<core module>", "Python package", "<responsibility>")
+    Component(store, "<storage module>", "Python package", "<responsibility>")
+  }
+  Rel(cli, core, "calls")
+  Rel(core, store, "reads/writes through a Protocol")
+```
+
+```text
+src/<pkg>/
+├── cli/          # <one-line responsibility>          interface: cli/__init__.py
+├── <core>/       # <one-line responsibility>          interface: <core>/__init__.py
+└── <storage>/    # <one-line responsibility>          interface: <storage>/__init__.py
+tests/            # mirrors src/<pkg>/
+```
+
+Dependency rules (enforced as import contracts):
+- `cli → <core>`; never `<core> → cli`
+- `<core>` reaches `<storage>` only through the Protocol it owns
+
+| Entity | Owning module | Source of truth | Relationships |
+|---|---|---|---|
+| `<Entity>` | `<module>` | <where it is stored> | `<Entity> 1──* <Other>` |
+
 ## Scale
 | Number | Value (rounded) | So what |
 |---|---|---|

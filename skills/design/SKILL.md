@@ -13,15 +13,17 @@ Skip `/design` when the change fits inside existing modules and adds no new cont
 ## 1. Load
 
 - Read `.gstack/specs/<capability>/spec.md`. If its status isn't `approved`, stop and point the user to `/spec`.
-- Read `.gstack/GLOSSARY.md`, the ADRs in `.gstack/adr/` for this area, `.gstack/CONSTRAINTS.md` if it exists, and `.gstack/architecture/architecture.md` if it exists. Modules live inside one container from its container diagram; contracts between containers follow that diagram, and the NFRs set limits the design must meet. If the change needs a new container or breaks an NFR, stop and point the user to `/architecture`.
+- Read `.gstack/GLOSSARY.md`, the ADRs in `.gstack/adr/` for this area, `.gstack/CONSTRAINTS.md` if it exists, and `.gstack/architecture/architecture.md` if it exists, including its codebase map. Modules live inside one container from its container diagram; contracts between containers follow that diagram, and the NFRs set limits the design must meet. If the change needs a new container or breaks an NFR, stop and point the user to `/architecture`.
 - Read enough code to name the modules this change touches and the patterns they already follow. Follow existing patterns unless the design says why not.
 - If a term you need isn't in the glossary, or is ambiguous, stop and resolve it with `domain-modeling`. Strategic design (language and bounded contexts) belongs there; this skill only uses it.
 
 **Done when:** every noun you plan to use is a glossary term.
 
-## 2. Domain model (only when needed)
+## 2. Entities and domain model
 
-Write this section only when the spec has a rule that spans several entities, or a lifecycle with transitions. Otherwise delete it.
+**Entities touched**, always: each entity this change adds or changes, in glossary terms, with its owning module and source of truth. Even a one-entity change lists it.
+
+Write the rest of this section only when the spec has a rule that spans several entities, or a lifecycle with transitions. Otherwise delete it.
 
 - **Sort the nouns** from the spec's scenarios (and the interview's playback) first:
 
@@ -47,6 +49,10 @@ Write this section only when the spec has a rule that spans several entities, or
 
 Use the vocabulary in `codebase-design` exactly: module, interface, depth, seam, adapter. For each new or changed module, give its interface in a few lines and what it hides. Prefer deep modules (small interface, a lot behind it).
 
+**Files**, always: every file this change creates or changes, as a diff-style tree against the codebase map's source tree, each with a one-line responsibility (`+` new, unmarked context, `~` changed). `/plan` takes each task's files from this tree.
+
+**Codebase map changes:** when the change adds, splits, moves or removes a top-level module, a core entity or a dependency rule, write that change into `architecture.md`'s codebase map as part of this design, so the map outlives `design.md`. On a project with no `architecture.md` yet, stop and point the user to `/architecture` first.
+
 The test seams were agreed in the spec. Place each one here as a concrete interface. Name the adapters each seam needs: the real one, and the fake the tests use (or "none" when nothing behind the seam involves time, I/O or randomness). Time, randomness, the network, storage and logging are always behind a seam.
 
 ## 4. Interfaces and contracts
@@ -63,6 +69,7 @@ For each interface a caller outside the module uses:
 
 - **Alternatives considered:** at least 2 real options for the riskiest decision, each with its trade-off and why it lost. Use `codebase-design`'s DESIGN-IT-TWICE.md with parallel subagents only when the user asks for it.
 - **Complexity tracking:** every abstraction, layer, dependency or pattern you add that the spec doesn't force goes in the table, with the simpler option you rejected and why.
+- **Patterns:** for each module or seam that uses a named pattern (GoF or otherwise), record the pattern, where it lives, the forces that justify it, and the simpler option rejected. List only patterns the design actually uses. Under **Avoided**, name the patterns a reader would expect here and why you left them out. A pattern earns its place like any complexity row: when it also appears in the complexity table, point to that row instead of repeating it.
 
 ## 6. Guardrail pass
 
@@ -74,7 +81,7 @@ List each decision that is hard to reverse, surprising without context, and the 
 
 ## 8. Approval gate
 
-Follow [TEMPLATE.md](TEMPLATE.md) and delete sections that don't apply. Set `Status: draft`. Show the user the module and seam list, the invariants, the winning alternative, the complexity table, any guardrail deviations, and the ADR offers. End your turn.
+Follow [TEMPLATE.md](TEMPLATE.md) and delete sections that don't apply. Set `Status: draft`. Show the user, first, the files tree and the entities touched, then any codebase map changes, the module and seam list, the invariants, the winning alternative, the complexity table, the patterns, any guardrail deviations, and the ADR offers. End your turn.
 
 Approval is an explicit "approved" or "yes" to this design. Then set `Status: approved`, commit the design and any accepted ADRs as `docs: design <name>`, and point the user to `/plan`.
 
@@ -88,4 +95,5 @@ If designing shows the spec is wrong or incomplete, stop and say which FR. Fix i
 | "Bounds checks in the use case and the entity, to be safe." | Two owners for one rule drift apart. One owner per invariant. |
 | "I'll clamp the bad value to something sensible." | Correcting invalid data hides a bug in the caller. Reject it. |
 | "Events keep it decoupled." | Events nobody reacts to are a hidden workflow. Call the function. |
+| "I'll add a Strategy (or Factory, or Observer) to keep it flexible." | A pattern without a force behind it is decoration. Name the variation or the test that needs it, or use the plain function. |
 | "The design is obvious, no alternatives needed." | If there's no second option, you haven't found the trade-off yet. |
