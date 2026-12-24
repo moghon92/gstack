@@ -14,7 +14,7 @@ This is planning only. Read code to place tasks; write nothing but `tasks.md`.
 
 - Read `.gstack/specs/<capability>/spec.md`. If its status isn't `approved`, stop and point the user to `/spec`.
 - Read `.gstack/changes/<name>/design.md` if it exists, `.gstack/CONSTRAINTS.md` if it exists, and `.gstack/architecture/architecture.md` if it exists.
-- Read enough code to name the files each task touches and the commands that verify them.
+- Take each task's files from `design.md`'s Files tree. A task that needs a file the tree doesn't list is a design gap: stop and say so. With no `design.md`, place new files in the codebase map's source tree in `architecture.md`. Read enough code to name the files each task touches and the commands that verify them.
 - If `tasks.md` already exists with unchecked tasks, update it in place and confirm the changes with the user. Never replace it.
 
 ## 2. Slice

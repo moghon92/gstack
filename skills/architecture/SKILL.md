@@ -1,14 +1,14 @@
 ---
 name: architecture
-description: Write or update the system architecture in .gstack/architecture/architecture.md: C4 context and container diagrams, measurable NFRs per AWS Well-Architected pillar, how each NFR is met, the AWS deployment view, and operability. For new systems and cross-service changes.
+description: Write or update the system architecture in .gstack/architecture/architecture.md: C4 context and container diagrams, the codebase map (modules, source tree, dependency rules, core entities), measurable NFRs per AWS Well-Architected pillar, how each NFR is met, the AWS deployment view, and operability. For new systems and cross-service changes.
 disable-model-invocation: true
 ---
 
 # Architecture
 
-Describe the system above the code: who uses it, which containers it runs as, what qualities it must have (NFRs), and how it is deployed on AWS. The result is the **living architecture** at `.gstack/architecture/architecture.md`, edited in place like a spec; `git diff` is the change record. `/design` works inside it, one change at a time.
+Describe the system above the code: who uses it, which containers it runs as, how each container's code is organized (the **codebase map**), what qualities it must have (NFRs), and how it is deployed on AWS. The result is the **living architecture** at `.gstack/architecture/architecture.md`, edited in place like a spec; `git diff` is the change record. `/design` works inside it, one change at a time.
 
-Run it when starting a new system, adding or splitting a container (a service, function, queue, database or front end), changing how the system is deployed, or setting NFR targets. Skip it for changes inside one container; say so and point to `/design` or `/plan`.
+Run it when starting a new system (including an empty repo, before any code: the codebase map is what you see first), adding or splitting a container (a service, function, queue, database or front end), changing how the system is deployed, or setting NFR targets. Skip it for changes inside one container; say so and point to `/design` or `/plan`.
 
 ## 1. Load
 
@@ -49,7 +49,13 @@ Follow [TEMPLATE.md](TEMPLATE.md). Delete sections that don't apply instead of w
 **C4 diagrams** in Mermaid, so they render on GitHub with no tools:
 - **Level 1, context:** the system as one box, the people who use it, and the external systems it talks to.
 - **Level 2, containers:** each separately deployable or running thing (web app, API, function, queue, database), its technology, and how it talks to the others. Use the glossary's names.
-- Draw levels 3 and 4 only when the user asks. `/design` covers modules, and the code covers the rest.
+- Level 4 (classes and functions) stays in the code.
+
+**Codebase map**, for every container that has code. Most projects have one; draw it even then. On an empty repo, derive it from the specs and the interview's playback before any code exists.
+- **Modules (C4 level 3):** a component diagram of the container's main modules (its top-level packages), each with its responsibility, and arrows only in the allowed dependency direction.
+- **Source tree:** a shallow tree of the top-level packages and folders, each with a one-line responsibility and its interface file (for Python, the package's `__init__.py`).
+- **Dependency rules:** which module may depend on which, one line each (`cli → agent`, never `agent → cli`). They become the project's import-boundary contracts (`import-linter` in the `python` skill), so the map is enforced, not just drawn.
+- **Core entities:** each entity in glossary terms, sorted with the noun table in `design` step 2: the module that owns it, where it is stored (its source of truth), and how entities relate (`Session 1──* Agent Run 1──1 Checkpoint`).
 
 **NFRs**, one per pillar of the AWS Well-Architected Framework that applies: operational excellence, security, reliability, performance efficiency, cost optimization and sustainability.
 - ID `NFR-###`, one SHALL each, with a number: `NFR-003: The system SHALL return the statement in under 300 ms at p95 at 50 requests/s.`
@@ -86,13 +92,14 @@ For each decision that is hard to reverse, surprising without context, and the r
 
 ## 6. Approval gate
 
-Set `Status: draft`. Show the user the two diagrams, the NFR table, the Well-Architected risks, any contradictions you couldn't resolve, the assumptions you defaulted, and the ADR offers. End your turn.
+Set `Status: draft`. Show the user the context and container diagrams, the codebase map (module diagram, source tree, dependency rules, core entities), the NFR table, the Well-Architected risks, any contradictions you couldn't resolve, the assumptions you defaulted, and the ADR offers. End your turn.
 
 Approval is an explicit "approved" or "yes" to the whole architecture. Then set `Status: approved`, commit it and any ADRs as `docs: architecture v<N>`, and point the user to `/design` or `/plan`.
 
 ## Downstream
 
-- `/design` reads `architecture.md`: modules live inside one container, and contracts between containers follow the container diagram.
+- `/design` reads `architecture.md`: modules live inside one container, contracts between containers follow the container diagram, and new files are placed in the codebase map's source tree. A design that adds, splits, moves or removes a top-level module, core entity or dependency rule updates the codebase map itself.
+- `/plan` places new files in the source tree when there is no `design.md`.
 - `/plan` gives every NFR that the change affects a task, or an existing check.
 - `/verify` runs each in-scope NFR's **Checked by** command where it can, and reports the rest as NOT VERIFIED.
 
@@ -103,5 +110,6 @@ Approval is an explicit "approved" or "yes" to the whole architecture. Then set 
 | "We'll figure out the NFRs later." | Latency, availability and cost targets decide the containers. Later means a rewrite. |
 | "Highly available" | Not a target. Ask for a number and the cost of missing it. |
 | "Multi-region, to be safe." | It multiplies cost and complexity. Tie it to an NFR or drop it. |
+| "The modules are obvious; we'll see them in the code." | On an empty repo there is no code to see. The map is how you know where the first file goes. |
 | "The diagram is self-explanatory." | Every arrow needs a label: what flows, and how (sync, async, protocol). |
 | "Security is handled by AWS." | AWS secures the cloud; IAM, data and network choices in it are yours. |

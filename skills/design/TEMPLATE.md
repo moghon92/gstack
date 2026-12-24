@@ -5,6 +5,24 @@ Spec: .gstack/specs/<capability>/spec.md (v<N>)
 ## Summary
 <2–4 sentences: the shape of the solution and the one decision that matters most.>
 
+## Files
+```diff
+ src/<pkg>/
+ ├── <module>/
++│   ├── <new_file>.py      # <one-line responsibility>
+~│   └── <changed_file>.py  # <what changes>
+ tests/<module>/
++    └── test_<new_file>.py # <scenarios it proves>
+```
+
+## Entities Touched
+| Entity | New / changed | Owning module | Source of truth |
+|---|---|---|---|
+| `<Entity>` | new | `<module>` | <where it is stored> |
+
+## Codebase Map Changes
+- <module, entity or dependency rule added to / moved in `architecture.md`>, or "none"
+
 ## Domain Model
 Source of truth: <where each core fact is stored; what is derived from it>
 
@@ -50,6 +68,14 @@ Source of truth: <where each core fact is stored; what is derived from it>
 ## Complexity Tracking
 | Choice | Why needed | Simpler alternative rejected because |
 |---|---|---|
+
+## Patterns
+| Pattern | Where | Forces | Simpler alternative rejected because |
+|---|---|---|---|
+| Strategy and Adapter | `<PaymentGateway>` (`StripeGateway`, `FakeGateway`) | two providers (FR-###); tests need a fake | a direct client call: no fake, so tests hit the network |
+| Command | `<queue entries Refund \| Retry>` | stored now, run later, retried by key | a callback: can't be stored or deduplicated |
+
+Avoided: <pattern a reader would expect>: <why, e.g. Singleton would be a hidden global>
 
 ## Guardrail pass
 | Check | Result | Why |
