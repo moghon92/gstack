@@ -2,7 +2,7 @@
 
 My open-source AI coding stack: composable skills for disciplined software development, packaged as a Claude Code plugin.
 
-There's no router. You run the slash commands below in order, and the agent uses the supporting skills on its own when they're relevant. Design decisions are in [`docs/decisions.md`](docs/decisions.md).
+There's no router. You run the slash commands below in order, and the agent uses the supporting skills on its own when they're relevant.
 
 ## Install
 
